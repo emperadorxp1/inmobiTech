@@ -37,8 +37,8 @@ test("visor 3D: cotas y cambio de escenario", async ({ page }, info) => {
   await expect(page.getByText("16 m", { exact: true })).toHaveCount(2);
   await page.screenshot({ path: info.outputPath("vacio.png"), animations: "disabled" });
 
-  await page.getByRole("button", { name: "Inmueble para alquiler" }).click();
-  await expect(page.getByRole("status")).toContainText("Volumen conceptual");
+  await page.getByRole("button", { name: "Cuartos para estudiantes" }).click();
+  await expect(page.getByRole("status")).toContainText("conceptual");
   await page.screenshot({ path: info.outputPath("alquiler.png"), animations: "disabled" });
 
   await page.getByRole("button", { name: "Ocultar techo" }).click();
@@ -72,4 +72,64 @@ test("un segundo lote funciona solo con su JSON", async ({ page }, info) => {
   await expect(page.getByText("Calle Demo")).toBeVisible();
   await expect(page.getByText("14 m", { exact: true })).toBeVisible();
   await page.screenshot({ path: info.outputPath("demo.png"), animations: "disabled" });
+});
+
+test("plano por piso con ambientes", async ({ page }, info) => {
+  await page.goto("/proyectos/villa-jesus-c-03/explorar");
+  await page.getByRole("button", { name: "Ver plano 2D" }).click();
+
+  for (const [option, floors, file] of [
+    ["Vivienda familiar", 2, "vivienda"],
+    ["Cuartos para estudiantes", 4, "cuartos"],
+  ] as const) {
+    await page.getByRole("button", { name: option }).click();
+    for (let floor = 1; floor <= floors; floor++) {
+      await page.getByRole("combobox").selectOption(String(floor));
+      await expect(page.getByRole("heading", { name: `Ambientes del piso ${floor}` })).toBeVisible();
+      const plan = page.getByRole("img", { name: `Plano del piso ${floor}` });
+      await plan.screenshot({ path: info.outputPath(`${file}-piso-${floor}.png`) });
+    }
+  }
+  await noHorizontalScroll(page);
+});
+
+test("vivienda con modelo 3D, piso por piso", async ({ page }, info) => {
+  await page.goto("/proyectos/villa-jesus-c-03/explorar");
+  const model = page.waitForResponse((r) => r.url().endsWith("vivienda.glb"));
+  await page.getByRole("button", { name: "Vivienda familiar" }).click();
+  expect((await model).ok()).toBe(true);
+  await expect(page.getByRole("status")).toContainText("Diseño conceptual");
+
+  const canvas = page.locator("canvas");
+  const shot = async (name: string) => {
+    // El modelo y sus texturas terminan de cargar después de la respuesta.
+    await page.waitForTimeout(800);
+    await canvas.screenshot({ path: info.outputPath(`${name}.png`) });
+  };
+  await shot("casa");
+  await page.getByRole("button", { name: "Ocultar techo" }).click();
+  await shot("casa-piso-2");
+  await page.getByRole("combobox").selectOption("1");
+  await expect(page.getByRole("heading", { name: "Ambientes del piso 1" })).toBeVisible();
+  await shot("casa-piso-1");
+});
+
+test("edificio de cuartos con modelo 3D", async ({ page }, info) => {
+  await page.goto("/proyectos/villa-jesus-c-03/explorar");
+  const model = page.waitForResponse((r) => r.url().endsWith("alquiler.glb"));
+  await page.getByRole("button", { name: "Cuartos para estudiantes" }).click();
+  expect((await model).ok()).toBe(true);
+
+  const canvas = page.locator("canvas");
+  const shot = async (name: string) => {
+    await page.waitForTimeout(800);
+    await canvas.screenshot({ path: info.outputPath(`${name}.png`) });
+  };
+  await shot("edificio");
+  await page.getByRole("button", { name: "Ocultar techo" }).click();
+  for (const floor of [4, 3, 2, 1]) {
+    await page.getByRole("combobox").selectOption(String(floor));
+    await expect(page.getByRole("heading", { name: `Ambientes del piso ${floor}` })).toBeVisible();
+    await shot(`piso-${floor}`);
+  }
 });

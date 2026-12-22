@@ -10,6 +10,7 @@ Flujo en un solo sentido: fuente de datos → validación → geometría → vis
 | Zona | Responsabilidad | No importa |
 |---|---|---|
 | `packages/geometry-engine` | Esquema Zod y cálculos puros | React, Next, Three.js, `node:*` |
+| `tools/blender` | Generar GLB desde `project.json` | No aplica (Python de Blender) |
 | `apps/web/src/viewer` | Dibujar un `Project` ya validado | `node:*`, `@/lib/projects`, `@/app` |
 | `apps/web/src/app` | Rutas; cargan datos y los pasan al visor | `node:*`, Three.js, Zustand, `@/viewer/scene`, `@/viewer/store` |
 | `apps/web/src/components` | UI genérica | `node:*`, Three.js, Zustand, `@/viewer`, `@/app`, `@/lib/projects` |
@@ -29,6 +30,7 @@ Por qué: la geometría se prueba sin navegador, Three.js se descarga solo al ab
 ### Al cambiar código
 
 - Los campos nuevos se definen y validan en `schema.ts`; los cálculos van en `geometry.ts`, con prueba.
+- Los GLB de `apps/web/public/models` se regeneran con `pnpm models <proyecto> <opción>` tras cambiar los datos; no se editan a mano.
 - ESLint verifica los imports de la tabla. Si una regla estorba, explica el caso y pregunta antes de cambiarla o desactivarla.
 - Pregunta antes de añadir un paquete, una app o un servicio externo, o de subir versiones de dependencias.
 

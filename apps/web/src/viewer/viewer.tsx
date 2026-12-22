@@ -1,9 +1,11 @@
 "use client";
 
-import type { Project } from "@proptech/geometry-engine";
+import { area, type Project } from "@proptech/geometry-engine";
 import dynamic from "next/dynamic";
 import { useEffect, useSyncExternalStore } from "react";
 import { Button } from "@/components/ui/button";
+import { squareMeters } from "@/lib/format";
+import { FloorPlan, roomSize } from "./floor-plan";
 import { Plan2D } from "./plan-2d";
 import { useViewerStore } from "./store";
 
@@ -26,7 +28,7 @@ const subscribe = () => () => {};
 export function Viewer({ project }: { project: Project }) {
   const supported = useSyncExternalStore(subscribe, hasWebGL, () => null);
   const {
-    buildingId, visibleFloors, showRoof, view,
+    buildingId, visibleFloors, showRoof, view, planLevel, setPlanLevel,
     selectBuilding, setVisibleFloors, toggleRoof, toggleView, resetCamera, reset,
   } = useViewerStore();
   // El estado es global: se limpia al salir del visor.
@@ -34,16 +36,24 @@ export function Viewer({ project }: { project: Project }) {
 
   const building = project.buildingOptions.find((option) => option.id === buildingId);
   const show3d = supported === true && view === "3d";
+  const plan = !show3d && building?.levels ? building.levels[planLevel] : undefined;
+  // En 3D se listan los ambientes del piso más alto que se ve.
+  const listedLevel = plan ? planLevel : visibleFloors - 1;
+  const listed = building?.levels?.[listedLevel];
   const scenarios = [{ id: null, name: "Terreno vacío", floors: 1 }, ...project.buildingOptions];
 
   return (
     <div className="flex flex-1 flex-col">
-      <div className="relative min-h-[55dvh] flex-1 bg-[#e7ebe8]">
+      <div className={`relative flex-1 bg-[#e7ebe8] ${plan ? "min-h-[80dvh]" : "min-h-[68dvh]"}`}>
         <div className="absolute inset-0">
           {show3d && <Scene project={project} building={building} />}
           {supported !== null && !show3d && (
             <div className="h-full p-4">
-              <Plan2D project={project} building={building} />
+              {plan ? (
+                <FloorPlan project={project} building={building!} level={planLevel} />
+              ) : (
+                <Plan2D project={project} building={building} />
+              )}
             </div>
           )}
         </div>
@@ -66,11 +76,15 @@ export function Viewer({ project }: { project: Project }) {
         {building && (
           <div className="flex flex-wrap items-center gap-3 text-sm">
             <label className="flex items-center gap-2">
-              Pisos visibles
+              {plan ? "Plano del piso" : "Pisos visibles"}
               <select
                 className="min-h-10 rounded-lg border border-carbon/20 bg-white px-3"
-                value={visibleFloors}
-                onChange={(event) => setVisibleFloors(Number(event.target.value))}
+                value={plan ? planLevel + 1 : visibleFloors}
+                onChange={(event) => {
+                  const floor = Number(event.target.value);
+                  if (plan) setPlanLevel(floor - 1);
+                  else setVisibleFloors(floor);
+                }}
               >
                 {Array.from({ length: building.floors }, (_, i) => (
                   <option key={i} value={i + 1}>{i + 1}</option>
@@ -83,10 +97,27 @@ export function Viewer({ project }: { project: Project }) {
               </Button>
             )}
             <p className="basis-full text-carbon/70" role="status">
-              <strong>Volumen conceptual.</strong> {building.description} No es un anteproyecto ni
+              <strong>{building.model ? "Diseño conceptual." : "Volumen conceptual."}</strong> {building.description} No es un anteproyecto ni
               una construcción autorizada.
             </p>
           </div>
+        )}
+
+        {listed && (
+          <section className="text-sm">
+            <h2 className="font-semibold">Ambientes del piso {listedLevel + 1}</h2>
+            <ul className="mt-1 grid gap-x-6 sm:grid-cols-2 lg:grid-cols-3">
+              {listed.rooms.map((room) => (
+                <li key={room.id} className="flex justify-between gap-2 border-b border-carbon/10 py-1">
+                  <span>{room.name}</span>
+                  <span className="text-carbon/70">
+                    {roomSize(room)} · {squareMeters(area(room.polygon))}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-1 text-carbon/70">Medidas a ejes de muro; el área útil es algo menor.</p>
+          </section>
         )}
 
         <div className="flex flex-wrap items-center gap-3 text-sm">

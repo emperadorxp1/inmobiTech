@@ -26,6 +26,14 @@ pnpm --filter web exec playwright install chromium   # solo la primera vez
 pnpm e2e
 ```
 
+## Modelos 3D
+
+Requiere Blender 5.2 LTS. Ver `tools/blender/README.md`.
+
+```bash
+pnpm models villa-jesus-c-03 vivienda
+```
+
 ## Añadir un lote
 
 El segundo lote real no se añade como otro JSON: antes se integra un backend (ver `AGENTS.md`).

@@ -1,5 +1,10 @@
 import { z } from "zod";
-import { containsPolygon, validatePolygon } from "./geometry";
+import {
+  containsPolygon,
+  isRectilinear,
+  rectilinearOverlap,
+  validatePolygon,
+} from "./geometry";
 
 const point = z.tuple([z.number(), z.number()]);
 
@@ -23,6 +28,28 @@ const environment = z.discriminatedUnion("type", [
   }),
 ]);
 
+const room = z.object({
+  id: z.string(),
+  name: z.string(),
+  type: z.enum([
+    "dormitorio", "sala", "comedor", "cocina", "bano", "estudio", "hall", "escalera",
+    "cochera", "cuarto", "cocina-comun", "lavanderia", "residuos",
+  ]),
+  polygon: polygon.refine(isRectilinear, "Los ambientes usan lados paralelos a los ejes"),
+  /** Agrupa los ambientes de un cuarto de alquiler. */
+  unit: z.string().optional(),
+});
+
+/** Puerta, ventana o paso libre ("vano") sobre un muro, de `from` a `to`. */
+const opening = z.object({
+  type: z.enum(["puerta", "ventana", "vano"]),
+  from: point,
+  to: point,
+  use: z.enum(["principal", "comun", "ambiente", "bano"]).optional(),
+});
+
+const level = z.object({ rooms: z.array(room), openings: z.array(opening) });
+
 const buildingOption = z.object({
   id: z.string(),
   name: z.string(),
@@ -30,6 +57,12 @@ const buildingOption = z.object({
   floors: z.number().int().min(1).max(10),
   floorHeight: z.number().positive(),
   footprint: polygon,
+  use: z.enum(["vivienda", "colectiva"]).optional(),
+  /** Distribución por piso, de abajo hacia arriba. Sin ella solo se muestra el volumen. */
+  levels: z.array(level).optional(),
+  /** GLB generado por tools/blender a partir de estos mismos datos. */
+  model: z.string().regex(/^\/models\/[a-z0-9-]+\.glb$/).optional(),
+  pool: z.object({ polygon, depth: z.number().positive() }).optional(),
 });
 
 export const projectSchema = z
@@ -72,11 +105,36 @@ export const projectSchema = z
           message: "La huella sale del lote",
         });
       }
+      const fail = (path: Array<string | number>, message: string) =>
+        ctx.addIssue({ code: "custom", path: ["buildingOptions", i, ...path], message });
+      if (option.pool && !containsPolygon(project.vertices, option.pool.polygon)) {
+        fail(["pool"], "La piscina sale del lote");
+      }
+      if (!option.levels) return;
+      if (!option.use) fail(["use"], "Falta el uso de un diseño con ambientes");
+      if (option.levels.length !== option.floors) fail(["levels"], "Debe haber un nivel por piso");
+      option.levels.forEach((floor, n) => {
+        floor.rooms.forEach((current, r) => {
+          // La cochera puede ocupar el retiro; lo demás queda dentro de la huella.
+          const outline = current.type === "cochera" ? project.vertices : option.footprint;
+          if (!containsPolygon(outline, current.polygon)) {
+            fail(["levels", n, "rooms", r], `${current.name} sale de la huella`);
+          }
+          for (const other of floor.rooms.slice(r + 1)) {
+            if (rectilinearOverlap(current.polygon, other.polygon)) {
+              fail(["levels", n, "rooms", r], `${current.name} se solapa con ${other.name}`);
+            }
+          }
+        });
+      });
     });
   });
 
 export type Project = z.infer<typeof projectSchema>;
 export type BuildingOption = Project["buildingOptions"][number];
+export type Level = NonNullable<BuildingOption["levels"]>[number];
+export type Room = Level["rooms"][number];
+export type Opening = Level["openings"][number];
 export type ProjectEnvironment = Project["environment"];
 
 export function parseProject(input: unknown): Project {

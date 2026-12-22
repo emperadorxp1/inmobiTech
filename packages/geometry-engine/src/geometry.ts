@@ -135,3 +135,47 @@ export function containsPolygon(outer: Polygon, inner: Polygon): boolean {
     );
   });
 }
+
+export function isRectilinear(polygon: Polygon): boolean {
+  return edges(polygon).every(([a, b]) => a[0] === b[0] || a[1] === b[1]);
+}
+
+/** Celdas de la rejilla formada por las coordenadas dadas que quedan dentro del polígono. */
+function cells(polygon: Polygon, xs: number[], ys: number[]) {
+  const inside: Array<{ center: Point; width: number; height: number }> = [];
+  for (let i = 0; i + 1 < xs.length; i++) {
+    for (let j = 0; j + 1 < ys.length; j++) {
+      const center: Point = [(xs[i]! + xs[i + 1]!) / 2, (ys[j]! + ys[j + 1]!) / 2];
+      if (containsPoint(polygon, center)) {
+        inside.push({ center, width: xs[i + 1]! - xs[i]!, height: ys[j + 1]! - ys[j]! });
+      }
+    }
+  }
+  return inside;
+}
+
+const sorted = (values: number[]) => [...new Set(values)].sort((a, b) => a - b);
+
+/** Solo para polígonos rectilíneos. Compartir un borde no es solaparse. */
+export function rectilinearOverlap(a: Polygon, b: Polygon): boolean {
+  const xs = sorted([...a, ...b].map(([x]) => x));
+  const ys = sorted([...a, ...b].map(([, y]) => y));
+  return cells(a, xs, ys).some(({ center }) => containsPoint(b, center));
+}
+
+/** Punto interior para rotular: el centro de la celda más grande (sirve en formas en L). */
+export function labelPoint(polygon: Polygon): Point {
+  const found = cells(polygon, sorted(polygon.map(([x]) => x)), sorted(polygon.map(([, y]) => y)));
+  found.sort((a, b) => b.width * b.height - a.width * a.height);
+  return found[0]?.center ?? centroid(polygon);
+}
+
+/** El segmento [from, to] está contenido en alguna arista del polígono. */
+export function onBoundary(polygon: Polygon, from: Point, to: Point): boolean {
+  return edges(polygon).some(([a, b]) =>
+    [from, to].every(
+      (p) =>
+        Math.abs(distance(a, p) + distance(p, b) - distance(a, b)) < 1e-9,
+    ),
+  );
+}

@@ -11,10 +11,10 @@ import {
   type Point,
   type Project,
 } from "@proptech/geometry-engine";
-import { Html, Line, OrbitControls } from "@react-three/drei";
+import { Html, Line, OrbitControls, useGLTF } from "@react-three/drei";
 import { Canvas, useThree } from "@react-three/fiber";
-import { createContext, use, useEffect, useMemo, useRef, type ComponentRef, type RefObject } from "react";
-import { ExtrudeGeometry, Shape } from "three";
+import { createContext, Suspense, use, useEffect, useMemo, useRef, type ComponentRef, type RefObject } from "react";
+import { ExtrudeGeometry, Path, Shape } from "three";
 import { meters } from "@/lib/format";
 import { useViewerStore } from "./store";
 
@@ -29,13 +29,18 @@ const shapeOf = (polygon: readonly Point[]) => {
   return shape;
 };
 
-function Surface({ polygon, color, height, outline }: {
+function Surface({ polygon, color, height, outline, hole }: {
   polygon: readonly Point[];
   color: string;
   height: number;
   outline: string;
+  hole?: readonly Point[];
 }) {
-  const shape = useMemo(() => shapeOf(polygon), [polygon]);
+  const shape = useMemo(() => {
+    const result = shapeOf(polygon);
+    if (hole) result.holes.push(new Path(shapeOf(hole).getPoints()));
+    return result;
+  }, [polygon, hole]);
   return (
     <>
       <mesh rotation={FLAT} position-y={height}>
@@ -72,7 +77,7 @@ function Label({ position, children, className }: {
   );
 }
 
-function Terrain({ project }: { project: Project }) {
+function Terrain({ project, hole }: { project: Project; hole?: readonly Point[] }) {
   const { vertices, environment } = project;
   const lengths = edgeLengths(vertices);
 
@@ -103,7 +108,7 @@ function Terrain({ project }: { project: Project }) {
           </Label>
         </group>
       ))}
-      <Surface polygon={vertices} color="#d9c9a8" outline="#426b5d" height={0} />
+      <Surface polygon={vertices} color="#d9c9a8" outline="#426b5d" height={0} hole={hole} />
       {edges(vertices).map(([from, to], i) => {
         const out = outwardNormal(vertices, from, to);
         const middle: Point = [(from[0] + to[0]) / 2 + out[0] * 0.8, (from[1] + to[1]) / 2 + out[1] * 0.8];
@@ -175,8 +180,32 @@ function Building({ option }: { option: BuildingOption }) {
   );
 }
 
+/** Modelo de Blender con un nodo por piso ("level-N"), "roof" y "site". */
+function Model({ url, floors }: { url: string; floors: number }) {
+  // Sin Draco (se descargaría de una CDN); con Meshopt.
+  const { scene } = useGLTF(url, false, true);
+  const visibleFloors = useViewerStore((s) => s.visibleFloors);
+  const showRoof = useViewerStore((s) => s.showRoof);
+  // Copia: cada nodo se monta aquí sin alterar el modelo en caché.
+  const nodes = useMemo(() => [...scene.clone().children], [scene]);
+  const isVisible = (name: string) => {
+    if (name.startsWith("level-")) return Number(name.slice(6)) < visibleFloors;
+    if (name === "roof") return showRoof && visibleFloors >= floors;
+    return true;
+  };
+
+  return nodes.map((node) => (
+    <primitive key={node.uuid} object={node} visible={isVisible(node.name)} />
+  ));
+}
+
 /** Encuadra el lote según el tamaño y la proporción de la pantalla. */
-function CameraRig({ project }: { project: Project }) {
+function CameraRig({ project, close, height }: {
+  project: Project;
+  close: boolean;
+  /** Alto del edificio mostrado; 0 con el terreno vacío. */
+  height: number;
+}) {
   const controls = useRef<ComponentRef<typeof OrbitControls>>(null);
   const camera = useThree((s) => s.camera);
   const size = useThree((s) => s.size);
@@ -191,15 +220,17 @@ function CameraRig({ project }: { project: Project }) {
   useEffect(() => {
     const vertical = (40 * Math.PI) / 180;
     const horizontal = 2 * Math.atan(Math.tan(vertical / 2) * (size.width / size.height));
-    const reach = (radius * 1.25) / Math.sin(Math.min(vertical, horizontal) / 2);
+    // Con un modelo detallado se acerca más; los vecinos pueden quedar cortados.
+    const fit = Math.hypot(radius, height / 2);
+    const reach = (fit * (close ? 1.1 : 1.25)) / Math.sin(Math.min(vertical, horizontal) / 2);
     // Vista desde la calle, elevada y ligeramente girada.
-    camera.position.set(cx + reach * 0.3, reach * 0.7, -cy + reach * 0.65);
-    controls.current?.target.set(cx, 0, -cy);
+    camera.position.set(cx + reach * 0.3, height / 2 + reach * 0.7, -cy + reach * 0.65);
+    controls.current?.target.set(cx, height / 2, -cy);
     controls.current?.update();
     invalidate();
     // Solo al cambiar la orientación o al pedir centrar: no al redimensionar un poco.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [portrait, resetCount, camera, invalidate, cx, cy, radius]);
+  }, [portrait, resetCount, camera, invalidate, cx, cy, radius, close, height]);
 
   return (
     <OrbitControls
@@ -221,9 +252,20 @@ export default function Scene({ project, building }: { project: Project; buildin
         <Canvas frameloop="demand" dpr={[1, 2]} camera={{ fov: 40, near: 0.5, far: 1000 }}>
           <hemisphereLight args={["#ffffff", "#8a8f86", 1.6]} />
           <directionalLight position={[20, 30, 10]} intensity={1.4} />
-          <Terrain project={project} />
-          {building && <Building key={building.id} option={building} />}
-          <CameraRig project={project} />
+          <Terrain project={project} hole={building?.model ? building.pool?.polygon : undefined} />
+          {building &&
+            (building.model ? (
+              <Suspense key={building.id} fallback={<Building option={building} />}>
+                <Model url={building.model} floors={building.floors} />
+              </Suspense>
+            ) : (
+              <Building key={building.id} option={building} />
+            ))}
+          <CameraRig
+          project={project}
+          close={Boolean(building?.model)}
+          height={building ? building.floors * building.floorHeight : 0}
+        />
         </Canvas>
       </LabelLayer>
     </div>
