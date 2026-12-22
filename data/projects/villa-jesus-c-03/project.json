@@ -1,0 +1,50 @@
+{
+  "id": "villa-jesus-c-03",
+  "name": "Villa Jesús · Mz. C, Lote 3",
+  "location": "Pasaje 02, próximo a Av. Circunvalación Sur",
+  "source": "Imagen del plano proporcionada por el propietario; no es un levantamiento verificado",
+  "version": 1,
+  "unit": "m",
+  "vertices": [[0, 0], [8, 0], [8, 16], [0, 16]],
+  "assumedRectangular": true,
+  "flatTerrainAssumed": true,
+  "georeference": null,
+  "crs": null,
+  "north": null,
+  "facts": [
+    { "label": "Frente y fondo", "value": "8 m y 16 m", "status": "plano" },
+    { "label": "Forma", "value": "Rectangular", "status": "supuesto" },
+    { "label": "Superficie", "value": "Plana", "status": "supuesto" },
+    { "label": "Orientación y coordenadas", "value": "Por confirmar", "status": "pendiente" },
+    { "label": "Precio", "value": "Por confirmar", "status": "pendiente" },
+    { "label": "Parámetros municipales", "value": "Por revisar", "status": "pendiente" }
+  ],
+  "environment": {
+    "type": "procedural",
+    "street": { "name": "Pje. 02", "edge": 0, "width": 6 },
+    "neighbors": [
+      { "label": "Lote 2", "vertices": [[8, 0], [16, 0], [16, 16], [8, 16]] },
+      { "label": "Lote 4", "vertices": [[-16, 0], [0, 0], [0, 8], [-16, 8]] },
+      { "label": "Lote 5", "vertices": [[-16, 8], [0, 8], [0, 16], [-16, 16]] },
+      { "label": "Lote 8", "vertices": [[0, 16], [16, 16], [16, 24], [0, 24]] }
+    ]
+  },
+  "buildingOptions": [
+    {
+      "id": "vivienda",
+      "name": "Vivienda familiar",
+      "description": "Dos pisos con retiro al frente y patio posterior.",
+      "floors": 2,
+      "floorHeight": 2.8,
+      "footprint": [[0, 3], [8, 3], [8, 12], [0, 12]]
+    },
+    {
+      "id": "alquiler",
+      "name": "Inmueble para alquiler",
+      "description": "Cuatro niveles para departamentos independientes.",
+      "floors": 4,
+      "floorHeight": 2.8,
+      "footprint": [[0, 1.5], [8, 1.5], [8, 13], [0, 13]]
+    }
+  ]
+}

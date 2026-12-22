@@ -1,0 +1,15 @@
+{
+  "name": "proptech",
+  "private": true,
+  "packageManager": "pnpm@12.30.1",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "dev": "pnpm --filter web dev",
+    "build": "pnpm --filter web build",
+    "start": "pnpm --filter web start",
+    "lint": "pnpm -r lint",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "e2e": "pnpm --filter web e2e"
+  }
+}

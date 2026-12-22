@@ -1,0 +1,30 @@
+{
+  "id": "lote-demo",
+  "name": "Lote de prueba en L",
+  "location": "Datos ficticios para pruebas",
+  "source": "Ficticio",
+  "version": 1,
+  "unit": "m",
+  "vertices": [[0, 0], [14, 0], [14, 7], [7, 9], [7, 15], [0, 15]],
+  "assumedRectangular": false,
+  "flatTerrainAssumed": true,
+  "georeference": null,
+  "crs": null,
+  "north": null,
+  "facts": [{ "label": "Datos", "value": "Ficticios", "status": "supuesto" }],
+  "environment": {
+    "type": "procedural",
+    "street": { "name": "Calle Demo", "edge": 0, "width": 8 },
+    "neighbors": []
+  },
+  "buildingOptions": [
+    {
+      "id": "prueba",
+      "name": "Volumen de prueba",
+      "description": "Un piso.",
+      "floors": 1,
+      "floorHeight": 3,
+      "footprint": [[1, 1], [13, 1], [13, 6], [1, 6]]
+    }
+  ]
+}

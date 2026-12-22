@@ -1,0 +1,14 @@
+@import "tailwindcss";
+
+@theme {
+  --color-carbon: #151d22;
+  --color-marfil: #f6f5f1;
+  --color-verde: #426b5d;
+  --color-arena: #c8b79e;
+  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+}
+
+body {
+  background: var(--color-marfil);
+  color: var(--color-carbon);
+}
