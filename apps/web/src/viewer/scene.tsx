@@ -1,15 +1,20 @@
 "use client";
 
 import {
+  area,
   bounds,
   centroid,
   distance,
   edgeLengths,
   edges,
   outwardNormal,
+  pathLength,
+  roadStrips,
+  walkingMinutes,
   type BuildingOption,
   type Point,
   type Project,
+  type SiteContext,
 } from "@proptech/geometry-engine";
 import { Html, Line, OrbitControls, useGLTF } from "@react-three/drei";
 import { Canvas, useThree } from "@react-three/fiber";
@@ -77,7 +82,106 @@ function Label({ position, children, className }: {
   );
 }
 
+const AREA_COLORS = { universidad: "#c3d3c4", colegio: "#dcd2bd" };
+/** Altura esquemática por piso; sin dato de pisos se dibuja uno. */
+const CONTEXT_FLOOR = 3;
+
+/** Recorrido a pie: continuo si la vereda figura en el mapa, punteado si es supuesta. */
+function Route({ route, labels }: { route: NonNullable<SiteContext["routes"]>[number]; labels: boolean }) {
+  const path = route.segments.flatMap((segment) => segment.points);
+  const middle = path[Math.floor(path.length / 2)]!;
+  return (
+    <>
+      {route.segments.map(({ status, points }, i) => (
+        <Line
+          key={i}
+          points={points.map((p) => toScene(p, 0.3))}
+          color="#c2410c"
+          lineWidth={4}
+          dashed={status === "supuesto"}
+          dashSize={3}
+          gapSize={2}
+        />
+      ))}
+      {labels && (
+        <>
+          <Label position={toScene(middle, 1)} className="bg-[#c2410c] text-white">
+            {`≈ ${walkingMinutes(pathLength(path))} min a pie`}
+          </Label>
+          <Label position={toScene(path.at(-1)!, 1)} className="bg-[#c2410c] font-semibold text-white">
+            {route.destination}
+          </Label>
+        </>
+      )}
+    </>
+  );
+}
+
+/** Alrededores aproximados: por debajo del lote y sus vecinos, que mandan donde se crucen. */
+function Context({ context, labels }: { context: SiteContext; labels: boolean }) {
+  const roads = useMemo(() => context.roads.flatMap(roadStrips).map(shapeOf), [context]);
+  const blocks = useMemo(() => {
+    const byHeight = new Map<string, { named: boolean; height: number; shapes: Shape[] }>();
+    for (const { name, floors = 1, points } of context.buildings) {
+      const key = `${floors}-${Boolean(name)}`;
+      const block = byHeight.get(key) ?? { named: Boolean(name), height: floors * CONTEXT_FLOOR, shapes: [] };
+      block.shapes.push(shapeOf(points));
+      byHeight.set(key, block);
+    }
+    return [...byHeight];
+  }, [context]);
+  // Una etiqueta por nombre: en la parte más grande del lugar y en el punto más céntrico de la vía.
+  // Los edificios con nombre van en la lista; aquí se taparían entre sí.
+  const names = useMemo(() => {
+    const found = new Map<string, [number, number, number]>();
+    for (const { name, points } of [...context.areas].sort((p, q) => area(q.points) - area(p.points))) {
+      if (!found.has(name)) found.set(name, toScene(centroid(points), 4));
+    }
+    const { minX, maxX, minY, maxY } = bounds([...context.areas, ...context.roads].flatMap((item) => item.points));
+    const middle: Point = [(minX + maxX) / 2, (minY + maxY) / 2];
+    const nearest = new Map<string, Point>();
+    for (const { name, points } of context.roads) {
+      if (!name) continue;
+      for (const point of points) {
+        const current = nearest.get(name);
+        if (!current || distance(point, middle) < distance(current, middle)) nearest.set(name, point);
+      }
+    }
+    for (const [name, point] of nearest) found.set(name, toScene(point, 1));
+    return [...found];
+  }, [context]);
+
+  return (
+    <group>
+      {context.areas.map((item, i) => (
+        <mesh key={i} rotation={FLAT} position-y={-0.4}>
+          <shapeGeometry args={[shapeOf(item.points)]} />
+          <meshStandardMaterial color={AREA_COLORS[item.kind]} />
+        </mesh>
+      ))}
+      <mesh rotation={FLAT} position-y={-0.2}>
+        <shapeGeometry args={[roads]} />
+        <meshStandardMaterial color="#a3a8ab" />
+      </mesh>
+      {blocks.map(([key, { named, height, shapes }]) => (
+        <mesh key={key} rotation={FLAT} position-y={-0.2}>
+          <extrudeGeometry args={[shapes, { depth: height, bevelEnabled: false }]} />
+          <meshStandardMaterial color={named ? "#8fae9d" : "#cfd3cf"} />
+        </mesh>
+      ))}
+      {context.routes?.map((route) => <Route key={route.name} route={route} labels={labels} />)}
+      {labels &&
+        names.map(([name, position]) => (
+          <Label key={name} position={position} className="bg-white/90 shadow">
+            {name}
+          </Label>
+        ))}
+    </group>
+  );
+}
+
 function Terrain({ project, hole }: { project: Project; hole?: readonly Point[] }) {
+  const surroundings = useViewerStore((s) => s.surroundings);
   const { vertices, environment } = project;
   const lengths = edgeLengths(vertices);
 
@@ -94,22 +198,32 @@ function Terrain({ project, hole }: { project: Project; hole?: readonly Point[] 
   return (
     <group>
       <Surface polygon={street} color="#8d9296" outline="#7a8085" height={-0.02} />
-      <Label
-        position={toScene(offset([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], environment.street.width * 0.45))}
-        className="bg-carbon/70 text-white"
-      >
-        {environment.street.name}
-      </Label>
+      {environment.context && <Context context={environment.context} labels={surroundings} />}
+      {surroundings && (
+        <Label position={toScene(centroid(vertices), 25)} className="bg-carbon font-semibold text-white">
+          Este lote
+        </Label>
+      )}
+      {!surroundings && (
+        <Label
+          position={toScene(offset([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], environment.street.width * 0.45))}
+          className="bg-carbon/70 text-white"
+        >
+          {environment.street.name}
+        </Label>
+      )}
       {environment.neighbors.map((neighbor) => (
         <group key={neighbor.label}>
           <Surface polygon={neighbor.vertices} color="#d3d6d0" outline="#aab0a8" height={-0.01} />
-          <Label position={toScene(centroid(neighbor.vertices))} className="text-carbon/60">
-            {neighbor.label}
-          </Label>
+          {!surroundings && (
+            <Label position={toScene(centroid(neighbor.vertices))} className="text-carbon/60">
+              {neighbor.label}
+            </Label>
+          )}
         </group>
       ))}
       <Surface polygon={vertices} color="#d9c9a8" outline="#426b5d" height={0} hole={hole} />
-      {edges(vertices).map(([from, to], i) => {
+      {!surroundings && edges(vertices).map(([from, to], i) => {
         const out = outwardNormal(vertices, from, to);
         const middle: Point = [(from[0] + to[0]) / 2 + out[0] * 0.8, (from[1] + to[1]) / 2 + out[1] * 0.8];
         return (
@@ -211,15 +325,32 @@ function CameraRig({ project, close, height }: {
   const size = useThree((s) => s.size);
   const invalidate = useThree((s) => s.invalidate);
   const resetCount = useViewerStore((s) => s.resetCount);
+  const surroundings = useViewerStore((s) => s.surroundings);
   const portrait = size.width < size.height;
 
   const box = bounds(project.vertices);
   const radius = Math.hypot(box.maxX - box.minX, box.maxY - box.minY) / 2;
   const [cx, cy] = centroid(project.vertices);
+  const context = project.environment.context;
+  // Los lugares con nombre deben entrar en el encuadre de los alrededores.
+  const far = useMemo(() => {
+    const places = [...(context?.areas ?? []), ...(context?.buildings ?? []).filter((b) => b.name)];
+    return bounds([...project.vertices, ...places.map((place) => centroid(place.points))]);
+  }, [context, project.vertices]);
 
   useEffect(() => {
     const vertical = (40 * Math.PI) / 180;
     const horizontal = 2 * Math.atan(Math.tan(vertical / 2) * (size.width / size.height));
+    if (surroundings) {
+      const [x, y] = [(far.minX + far.maxX) / 2, (far.minY + far.maxY) / 2];
+      const farRadius = Math.hypot(far.maxX - far.minX, far.maxY - far.minY) / 2;
+      const farReach = (farRadius * 1.1) / Math.sin(Math.min(vertical, horizontal) / 2);
+      camera.position.set(x, farReach * 0.8, -y + farReach * 0.6);
+      controls.current?.target.set(x, 0, -y);
+      controls.current?.update();
+      invalidate();
+      return;
+    }
     // Con un modelo detallado se acerca más; los vecinos pueden quedar cortados.
     const fit = Math.hypot(radius, height / 2);
     const reach = (fit * (close ? 1.1 : 1.25)) / Math.sin(Math.min(vertical, horizontal) / 2);
@@ -230,7 +361,7 @@ function CameraRig({ project, close, height }: {
     invalidate();
     // Solo al cambiar la orientación o al pedir centrar: no al redimensionar un poco.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [portrait, resetCount, camera, invalidate, cx, cy, radius, close, height]);
+  }, [portrait, resetCount, camera, invalidate, cx, cy, radius, close, height, surroundings, far]);
 
   return (
     <OrbitControls
@@ -238,7 +369,7 @@ function CameraRig({ project, close, height }: {
       makeDefault
       enableDamping={false}
       minDistance={radius}
-      maxDistance={radius * 10}
+      maxDistance={radius * (context ? 150 : 10)}
       maxPolarAngle={Math.PI / 2.1}
     />
   );
@@ -249,7 +380,7 @@ export default function Scene({ project, building }: { project: Project; buildin
   return (
     <div ref={layer} className="relative h-full overflow-hidden">
       <LabelLayer value={layer}>
-        <Canvas frameloop="demand" dpr={[1, 2]} camera={{ fov: 40, near: 0.5, far: 1000 }}>
+        <Canvas frameloop="demand" dpr={[1, 2]} camera={{ fov: 40, near: 0.5, far: 3000 }}>
           <hemisphereLight args={["#ffffff", "#8a8f86", 1.6]} />
           <directionalLight position={[20, 30, 10]} intensity={1.4} />
           <Terrain project={project} hole={building?.model ? building.pool?.polygon : undefined} />

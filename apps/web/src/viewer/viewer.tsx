@@ -1,10 +1,10 @@
 "use client";
 
-import { area, type Project } from "@proptech/geometry-engine";
+import { area, nearbyPlaces, pathLength, walkingMinutes, type Project } from "@proptech/geometry-engine";
 import dynamic from "next/dynamic";
 import { useEffect, useSyncExternalStore } from "react";
 import { Button } from "@/components/ui/button";
-import { squareMeters } from "@/lib/format";
+import { meters, squareMeters } from "@/lib/format";
 import { FloorPlan, roomSize } from "./floor-plan";
 import { Plan2D } from "./plan-2d";
 import { useViewerStore } from "./store";
@@ -30,6 +30,7 @@ export function Viewer({ project }: { project: Project }) {
   const {
     buildingId, visibleFloors, showRoof, view, planLevel, setPlanLevel,
     selectBuilding, setVisibleFloors, toggleRoof, toggleView, resetCamera, reset,
+    surroundings, toggleSurroundings,
   } = useViewerStore();
   // El estado es global: se limpia al salir del visor.
   useEffect(() => reset, [reset]);
@@ -40,6 +41,10 @@ export function Viewer({ project }: { project: Project }) {
   // En 3D se listan los ambientes del piso más alto que se ve.
   const listedLevel = plan ? planLevel : visibleFloors - 1;
   const listed = building?.levels?.[listedLevel];
+  const context = project.environment.context;
+  const nearby = context
+    ? nearbyPlaces(project.vertices, [...context.areas, ...context.roads, ...context.buildings])
+    : [];
   const scenarios = [{ id: null, name: "Terreno vacío", floors: 1 }, ...project.buildingOptions];
 
   return (
@@ -126,6 +131,11 @@ export function Viewer({ project }: { project: Project }) {
               {view === "3d" ? "Ver plano 2D" : "Ver en 3D"}
             </Button>
           )}
+          {show3d && context && (
+            <Button variant="outline" aria-pressed={surroundings} onClick={toggleSurroundings}>
+              {surroundings ? "Volver al lote" : "Ver alrededores"}
+            </Button>
+          )}
           {show3d && <Button variant="outline" onClick={resetCamera}>Centrar vista</Button>}
           <p className="text-carbon/70">
             {supported === false
@@ -133,6 +143,48 @@ export function Viewer({ project }: { project: Project }) {
               : "Entorno esquemático: calle y lotes vecinos sin medidas verificadas."}
           </p>
         </div>
+
+        {context && (
+          <section className="text-sm">
+            <h2 className="font-semibold">Cerca del lote</h2>
+            {context.routes?.map((route) => {
+              const length = pathLength(route.segments.flatMap((segment) => segment.points));
+              return (
+                <div key={route.name} className="my-2 border-l-4 border-[#c2410c] pl-3">
+                  <p className="font-semibold">
+                    {route.name}: ≈ {meters(Math.round(length / 10) * 10)}, unos {walkingMinutes(length)} min
+                  </p>
+                  {route.segments.some((segment) => segment.status === "supuesto") && (
+                    <p className="text-carbon/70">
+                      El tramo punteado es supuesto: falta confirmar en el lugar la vereda, los cruces y que la
+                      entrada esté abierta.
+                    </p>
+                  )}
+                </div>
+              );
+            })}
+            <ul className="mt-1 grid gap-x-6 sm:grid-cols-2 lg:grid-cols-3">
+              {nearby.map((place) => (
+                <li key={place.name} className="flex justify-between gap-2 border-b border-carbon/10 py-1">
+                  <span>{place.name}</span>
+                  {/* La ubicación es aproximada: no se muestran metros sueltos. */}
+                  <span className="shrink-0 text-carbon/70">
+                    {place.distance < 0.5
+                      ? "Colinda"
+                      : `≈ ${meters(Math.max(5, Math.round(place.distance / 5) * 5))}`}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-1 text-carbon/70">
+              Las distancias de la lista son aproximadas y en línea recta. Alturas y anchos de vía esquemáticos. Datos ©{" "}
+              <a className="underline" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">
+                colaboradores de OpenStreetMap
+              </a>
+              .
+            </p>
+          </section>
+        )}
       </div>
     </div>
   );

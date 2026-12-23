@@ -4,10 +4,15 @@ import {
   area,
   centroid,
   containsPolygon,
+  distanceFrom,
   edgeLengths,
+  nearbyPlaces,
   outwardNormal,
+  pathLength,
   perimeter,
+  roadStrips,
   validatePolygon,
+  walkingMinutes,
   type Point,
 } from "./geometry";
 import { parseProject } from "./schema";
@@ -47,6 +52,46 @@ describe("medidas", () => {
   });
 });
 
+describe("alrededores", () => {
+  const square: Point[] = [[20, 0], [30, 0], [30, 10], [20, 10]];
+
+  it("mide hasta el borde de un polígono o de una vía", () => {
+    expect(distanceFrom(lot, { points: square })).toBe(12);
+    expect(distanceFrom(lot, { points: [[-20, -50], [-20, 50]], width: 6 })).toBe(17);
+    // La vía es abierta: no se une el último punto con el primero.
+    expect(distanceFrom(lot, { points: [[-20, -20], [40, -20], [40, 60]], width: 4 })).toBe(18);
+  });
+
+  it("da 0 si se tocan o uno contiene al otro", () => {
+    expect(distanceFrom(lot, { points: [[-5, 5], [20, 5]], width: 2 })).toBe(0);
+    expect(distanceFrom(lot, { points: [[-9, -9], [99, -9], [99, 99], [-9, 99]] })).toBe(0);
+    expect(distanceFrom(lot, { points: [[2, 2], [3, 2], [3, 3]] })).toBe(0);
+  });
+
+  it("agrupa por nombre y ordena por cercanía", () => {
+    expect(
+      nearbyPlaces(lot, [
+        { name: "Campus", points: square.map(([x, y]): Point => [x + 50, y]) },
+        { name: "Colegio", points: square.map(([x, y]): Point => [x + 5, y]) },
+        { name: "Campus", points: square },
+        { points: square },
+      ]),
+    ).toEqual([{ name: "Campus", distance: 12 }, { name: "Colegio", distance: 17 }]);
+  });
+
+  it("mide un recorrido abierto y su tiempo a pie", () => {
+    expect(pathLength([[0, 0], [3, 4], [3, 14]])).toBe(15);
+    expect(walkingMinutes(80)).toBe(1);
+    expect(walkingMinutes(81)).toBe(2);
+  });
+
+  it("convierte una vía en franjas de su ancho", () => {
+    const [strip, ...rest] = roadStrips({ points: [[0, 0], [10, 0]], width: 4 });
+    expect(rest).toEqual([]);
+    expect(area(strip!)).toBeCloseTo(14 * 4);
+  });
+});
+
 describe("validación", () => {
   it.each([
     ["TOO_FEW_VERTICES", [[0, 0], [1, 0]]],
@@ -69,6 +114,12 @@ describe("validación", () => {
 describe("contrato del proyecto", () => {
   it("acepta el proyecto piloto", () => {
     expect(parseProject(pilot).id).toBe("villa-jesus-c-03");
+  });
+
+  it("rechaza un recorrido con tramos separados", () => {
+    const data = structuredClone(pilot);
+    data.environment.context.routes[0].segments[1].points[0] = [0, 0];
+    expect(() => parseProject(data)).toThrow(/Cada tramo empieza/);
   });
 
   it("rechaza geometría inválida y aristas inexistentes", () => {

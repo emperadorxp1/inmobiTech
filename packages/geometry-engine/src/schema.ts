@@ -14,6 +14,53 @@ const polygon = z.array(point).superRefine((vertices, ctx) => {
   }
 });
 
+/** Alrededores aproximados, en las mismas coordenadas del lote. */
+const context = z.object({
+  /** Origen de los datos y cómo se ubicaron respecto al lote. */
+  source: z.string(),
+  areas: z.array(
+    z.object({ name: z.string(), kind: z.enum(["universidad", "colegio"]), points: polygon }),
+  ),
+  /** Eje de cada vía; el ancho es esquemático. */
+  roads: z.array(
+    z.object({ name: z.string().optional(), width: z.number().positive(), points: z.array(point).min(2) }),
+  ),
+  buildings: z.array(
+    z.object({
+      name: z.string().optional(),
+      /** Solo si la fuente lo indica. */
+      floors: z.number().int().positive().optional(),
+      points: polygon,
+    }),
+  ),
+  /** Recorridos a pie desde el lote. */
+  routes: z
+    .array(
+      z.object({
+        name: z.string(),
+        destination: z.string(),
+        segments: z
+          .array(
+            z.object({
+              /** "mapa": la vereda figura en la fuente. "supuesto": falta confirmarla en el lugar. */
+              status: z.enum(["mapa", "supuesto"]),
+              points: z.array(point).min(2),
+            }),
+          )
+          .min(1)
+          .refine(
+            (segments) =>
+              segments.slice(1).every(({ points }, i) => {
+                const end = segments[i]!.points.at(-1)!;
+                return points[0]![0] === end[0] && points[0]![1] === end[1];
+              }),
+            "Cada tramo empieza donde termina el anterior",
+          ),
+      }),
+    )
+    .optional(),
+});
+
 const environment = z.discriminatedUnion("type", [
   z.object({
     type: z.literal("procedural"),
@@ -25,6 +72,7 @@ const environment = z.discriminatedUnion("type", [
       width: z.number().positive(),
     }),
     neighbors: z.array(z.object({ label: z.string(), vertices: polygon })),
+    context: context.optional(),
   }),
 ]);
 
@@ -135,6 +183,7 @@ export type BuildingOption = Project["buildingOptions"][number];
 export type Level = NonNullable<BuildingOption["levels"]>[number];
 export type Room = Level["rooms"][number];
 export type Opening = Level["openings"][number];
+export type SiteContext = z.infer<typeof context>;
 export type ProjectEnvironment = Project["environment"];
 
 export function parseProject(input: unknown): Project {

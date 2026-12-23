@@ -53,6 +53,30 @@ test("visor 3D: cotas y cambio de escenario", async ({ page }, info) => {
   await noHorizontalScroll(page);
 });
 
+test("alrededores con distancias y atribución", async ({ page }, info) => {
+  await page.goto("/proyectos/villa-jesus-c-03/explorar");
+  await expect(page.getByRole("heading", { name: "Cerca del lote" })).toBeVisible();
+  await expect(page.getByRole("listitem").filter({ hasText: "Universidad Privada de Tacna" })).toContainText("≈");
+  await expect(page.getByRole("listitem").filter({ hasText: "Bomberos" })).toContainText("Colinda");
+  await expect(page.getByRole("link", { name: /OpenStreetMap/ })).toBeVisible();
+
+  await expect(page.getByText(/A pie hasta la entrada de la UPT: ≈ 240 m, unos 3 min/)).toBeVisible();
+  await expect(page.getByText(/El tramo punteado es supuesto/)).toBeVisible();
+
+  await page.getByRole("button", { name: "Ver alrededores" }).click();
+  await expect(page.getByText("≈ 3 min a pie")).toBeVisible();
+  await expect(page.getByText("Entrada UPT", { exact: true })).toBeVisible();
+  await expect(page.getByText("Este lote")).toBeVisible();
+  // En la lista y como etiqueta del mapa.
+  await expect(page.getByText("Universidad Privada de Tacna", { exact: true })).toHaveCount(2);
+  await expect(page.getByText("Av. Jorge Basadre Grohmann", { exact: true })).toHaveCount(2);
+  await expect(page.getByText("8 m", { exact: true })).toHaveCount(0);
+  await page.screenshot({ path: info.outputPath("alrededores.png"), animations: "disabled" });
+  await page.getByRole("button", { name: "Volver al lote" }).click();
+  await expect(page.getByText("8 m", { exact: true })).toHaveCount(2);
+  await noHorizontalScroll(page);
+});
+
 test("alternativa 2D a pedido y sin WebGL", async ({ page }) => {
   await page.goto("/proyectos/villa-jesus-c-03/explorar");
   await page.getByRole("button", { name: "Ver plano 2D" }).click();
@@ -70,6 +94,7 @@ test("un segundo lote funciona solo con su JSON", async ({ page }, info) => {
   await page.goto("/proyectos/lote-demo/explorar");
   await expect(page.locator("canvas")).toBeVisible();
   await expect(page.getByText("Calle Demo")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Ver alrededores" })).toHaveCount(0);
   await expect(page.getByText("14 m", { exact: true })).toBeVisible();
   await page.screenshot({ path: info.outputPath("demo.png"), animations: "disabled" });
 });
@@ -90,6 +115,12 @@ test("plano por piso con ambientes", async ({ page }, info) => {
       await plan.screenshot({ path: info.outputPath(`${file}-piso-${floor}.png`) });
     }
   }
+  // El patio de los cuartos se usa desde un ambiente común.
+  await page.getByRole("combobox").selectOption("1");
+  for (const name of ["Sala de estudio", "Baño común"]) {
+    await expect(page.getByRole("listitem").filter({ hasText: name })).toBeVisible();
+  }
+  await expect(page.getByText("Cuarto 103")).toHaveCount(0);
   await noHorizontalScroll(page);
 });
 

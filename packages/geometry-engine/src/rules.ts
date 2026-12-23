@@ -77,6 +77,16 @@ export function checkDesign(lot: ReadonlyArray<Point>, option: BuildingOption): 
     : RULES.homeLightWell.value;
   if (!atLeast(rear, minRear)) add(0, "patio", `El patio mide ${rear} m y se piden ${minRear.toFixed(2)} m`);
 
+  // Al patio se debe poder salir; en uso colectivo, sin pasar por un cuarto privado.
+  const rearY = bounds(option.footprint).maxY;
+  const ground = option.levels[0]!;
+  const reachesPatio = ground.openings.some(
+    (o) =>
+      o.type !== "ventana" && o.from[1] === rearY && o.to[1] === rearY &&
+      ground.rooms.some((room) => onRoom(room, o) && !(collective && room.unit)),
+  );
+  if (rear > EPSILON && !reachesPatio) add(0, "patio", "El patio no tiene acceso");
+
   // Linderos que no dan a la calle: medianeras, sin ventanas. Se asume la calle en y mínima.
   const streetY = bounds(lot).minY;
   const partyWalls = edges(lot).filter(([a, b]) => !(a[1] === streetY && b[1] === streetY));

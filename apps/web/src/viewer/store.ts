@@ -8,6 +8,8 @@ type ViewerState = {
   /** Piso que se muestra en el plano 2D. */
   planLevel: number;
   view: "3d" | "2d";
+  /** Encuadra el entorno completo en vez del lote. */
+  surroundings: boolean;
   /** Cambia para volver a encuadrar la cámara. */
   resetCount: number;
   selectBuilding: (id: string | null, floors: number) => void;
@@ -15,6 +17,7 @@ type ViewerState = {
   toggleRoof: () => void;
   setPlanLevel: (level: number) => void;
   toggleView: () => void;
+  toggleSurroundings: () => void;
   resetCamera: () => void;
   reset: () => void;
 };
@@ -25,6 +28,7 @@ const initial = {
   showRoof: true,
   planLevel: 0,
   view: "3d" as const,
+  surroundings: false,
   resetCount: 0,
 };
 
@@ -36,6 +40,7 @@ export const useViewerStore = create<ViewerState>((set) => ({
   toggleRoof: () => set((s) => ({ showRoof: !s.showRoof })),
   setPlanLevel: (planLevel) => set({ planLevel }),
   toggleView: () => set((s) => ({ view: s.view === "3d" ? "2d" : "3d" })),
+  toggleSurroundings: () => set((s) => ({ surroundings: !s.surroundings })),
   resetCamera: () => set((s) => ({ resetCount: s.resetCount + 1 })),
   reset: () => set(initial),
 }));

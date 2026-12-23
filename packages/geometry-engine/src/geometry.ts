@@ -179,3 +179,80 @@ export function onBoundary(polygon: Polygon, from: Point, to: Point): boolean {
     ),
   );
 }
+
+function distanceToSegment(p: Point, a: Point, b: Point): number {
+  const [dx, dy] = [b[0] - a[0], b[1] - a[1]];
+  const squared = dx * dx + dy * dy;
+  if (squared < EPS) return distance(p, a);
+  const t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / squared));
+  return distance(p, [a[0] + t * dx, a[1] + t * dy]);
+}
+
+const pathEdges = (path: readonly Point[]): Array<[Point, Point]> =>
+  path.slice(1).map((point, i) => [path[i]!, point]);
+
+export function pathLength(path: readonly Point[]): number {
+  return pathEdges(path).reduce((sum, [a, b]) => sum + distance(a, b), 0);
+}
+
+/** Paso tranquilo (4,8 km/h): criterio propio, no cuenta esperas en los cruces. */
+const WALKING_METERS_PER_MINUTE = 80;
+
+export function walkingMinutes(meters: number): number {
+  return Math.ceil(meters / WALKING_METERS_PER_MINUTE);
+}
+
+/** Distancia mínima entre un polígono y otro, o una vía dada por su eje y su ancho. */
+export function distanceFrom(polygon: Polygon, target: { points: readonly Point[]; width?: number }): number {
+  const isRoad = target.width !== undefined;
+  const sides = isRoad ? pathEdges(target.points) : edges(target.points);
+  const overlaps =
+    containsPoint(polygon, target.points[0]!) ||
+    (!isRoad && containsPoint(target.points, polygon[0]!));
+  if (overlaps) return 0;
+  let nearest = Infinity;
+  for (const [a, b] of edges(polygon)) {
+    for (const [c, d] of sides) {
+      if (touches(a, b, c, d)) return 0;
+      nearest = Math.min(
+        nearest,
+        distanceToSegment(a, c, d),
+        distanceToSegment(b, c, d),
+        distanceToSegment(c, a, b),
+        distanceToSegment(d, a, b),
+      );
+    }
+  }
+  return Math.max(0, nearest - (target.width ?? 0) / 2);
+}
+
+/** Un rectángulo por tramo de vía; se alargan medio ancho para cubrir los quiebres. */
+export function roadStrips({ points, width }: { points: readonly Point[]; width: number }): Point[][] {
+  return pathEdges(points)
+    .filter(([a, b]) => distance(a, b) > EPS)
+    .map(([a, b]) => {
+      const scale = width / 2 / distance(a, b);
+      const [ux, uy] = [(b[0] - a[0]) * scale, (b[1] - a[1]) * scale];
+      return [
+        [a[0] - ux + uy, a[1] - uy - ux],
+        [b[0] + ux + uy, b[1] + uy - ux],
+        [b[0] + ux - uy, b[1] + uy + ux],
+        [a[0] - ux - uy, a[1] - uy + ux],
+      ];
+    });
+}
+
+/** Lugares con nombre, del más cercano al más lejano; si uno tiene varias partes, cuenta la más próxima. */
+export function nearbyPlaces(
+  polygon: Polygon,
+  places: ReadonlyArray<{ name?: string | undefined; points: readonly Point[]; width?: number }>,
+): Array<{ name: string; distance: number }> {
+  const nearest = new Map<string, number>();
+  for (const place of places) {
+    if (!place.name) continue;
+    nearest.set(place.name, Math.min(nearest.get(place.name) ?? Infinity, distanceFrom(polygon, place)));
+  }
+  return [...nearest]
+    .map(([name, value]) => ({ name, distance: value }))
+    .sort((a, b) => a.distance - b.distance);
+}

@@ -23,9 +23,9 @@ describe("diseños del piloto", () => {
     },
   );
 
-  it("ofrece 15 cuartos para estudiantes", () => {
+  it("ofrece 14 cuartos para estudiantes", () => {
     const units = rooms!.levels!.flatMap((l) => l.rooms.filter((r) => r.type === "cuarto"));
-    expect(units).toHaveLength(15);
+    expect(units).toHaveLength(14);
   });
 });
 
@@ -62,6 +62,24 @@ describe("las reglas detectan errores", () => {
         }
       }),
     ).toContain("La escalera no cabe");
+  });
+
+  it("patio sin acceso común", () => {
+    const check = (change: (ground: NonNullable<typeof rooms>["levels"] & object) => void) => {
+      const option = structuredClone(rooms!);
+      change(option.levels!);
+      return checkDesign(project.vertices, option).map((i) => i.message);
+    };
+    expect(
+      check(([ground]) => {
+        ground!.openings = ground!.openings.filter((o) => !(o.type === "puerta" && o.from[1] === 12.55));
+      }),
+    ).toContain("El patio no tiene acceso");
+    expect(
+      check(([ground]) => {
+        ground!.rooms.find((r) => r.id === "sala-estudio")!.unit = "103";
+      }),
+    ).toContain("El patio no tiene acceso");
   });
 
   it("ambientes solapados", () => {

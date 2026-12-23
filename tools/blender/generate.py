@@ -377,7 +377,19 @@ def student_bath(group, room, base, footprint):
     put("glass", 0.08, 0.7, 1.08, 1.1, 0.07, 1.95)
 
 
-def furnish(group, level, room, base, footprint):
+def study_room(p):
+    """Mesa compartida junto a la ventana; deja libre el paso del pasillo al patio."""
+    cx, cy = p.x1 - 1.3, p.y1 - 1.05
+    p.free("wood", cx, cy, 1.8, 0.8, 0.72, 0.76)
+    for dx in (-0.84, 0.84):
+        for dy in (-0.34, 0.34):
+            p.free("dark", cx + dx, cy + dy, 0.05, 0.05, 0.02, 0.72)
+    for dx in (-0.55, 0, 0.55):
+        p.chair(cx + dx, cy - 0.6, back_y=-1)
+        p.chair(cx + dx, cy + 0.6, back_y=1)
+
+
+def furnish(group, level, room, base, footprint, collective):
     if room["type"] == "cuarto":
         return student_room(group, level, room, base, footprint)
     if room["type"] == "bano" and "unit" in room:
@@ -441,6 +453,8 @@ def furnish(group, level, room, base, footprint):
         if min(p.x1 - p.x0, p.y1 - p.y0) >= 1.8:
             p.put("white", b, 1.0, 0, 0.9, 0.9, 0.02, 0.07)
             p.put("glass", b, 1.0, 0.9, 0.9, 0.02, 0.07, 1.95)
+    elif kind == "estudio" and collective:
+        study_room(p)
     elif kind == "estudio":
         side = p.sides(windows_ok=True)[0]
         p.put("wood", side, 0.5, 0, 1.4, 0.6, 0.72, 0.76)
@@ -616,7 +630,7 @@ def main():
         floors(group, level, base, index == 0, height, collective)
         walls(group, level, base, height, option["footprint"])
         for room in level["rooms"]:
-            furnish(group, level, room, base, bounds(option["footprint"]))
+            furnish(group, level, room, base, bounds(option["footprint"]), collective)
             if room["type"] == "escalera" and index + 1 < option["floors"]:
                 stairs(group, level, room, base, height, collective)
     (building_facade if collective else facade_details)(option, option["levels"][0])
