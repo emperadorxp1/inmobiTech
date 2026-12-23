@@ -29,8 +29,8 @@ export function Plan2D({ project, building }: { project: Project; building?: Bui
       className="h-full w-full"
       viewBox={`${box.minX - margin} ${-box.maxY - margin} ${box.maxX - box.minX + margin * 2} ${box.maxY - box.minY + margin * 2}`}
     >
-      <polygon points={points(vertices)} fill="#e9e1d3" stroke="#426b5d" strokeWidth={size * 0.01} />
-      {building && <polygon points={points(building.footprint)} fill="#426b5d" fillOpacity={0.45} />}
+      <polygon points={points(vertices)} fill="#e9e1d3" stroke="#f2b705" strokeWidth={size * 0.01} />
+      {building && <polygon points={points(building.footprint)} fill="#2f4a41" fillOpacity={0.45} />}
       {edges(vertices).map(([a, b], i) => {
         const normal = outwardNormal(vertices, a, b);
         const x = (a[0] + b[0]) / 2 + normal[0] * font * 1.4;

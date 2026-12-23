@@ -15,7 +15,7 @@ import {
   walkingMinutes,
   type Point,
 } from "./geometry";
-import { parseProject } from "./schema";
+import { parseProject, type BuildingOption } from "./schema";
 
 const lot: Point[] = [[0, 0], [8, 0], [8, 16], [0, 16]];
 const lShape: Point[] = [[0, 0], [10, 0], [10, 4], [4, 4], [4, 10], [0, 10]];
@@ -120,6 +120,18 @@ describe("contrato del proyecto", () => {
     const data = structuredClone(pilot);
     data.environment.context.routes[0].segments[1].points[0] = [0, 0];
     expect(() => parseProject(data)).toThrow(/Cada tramo empieza/);
+  });
+
+  it.each([
+    ["El balcón sale del lote", (o) => (o.levels![1]!.balconies = [[[3, -1], [8, -1], [8, 3], [3, 3]]])],
+    ["El balcón invade la huella", (o) => (o.levels![1]!.balconies = [[[3, 2], [8, 2], [8, 4], [3, 4]]])],
+    ["La ventana no cabe en el piso", (o) => (o.levels![0]!.openings.find((x) => x.type === "ventana")!.height = 2.7)],
+    ["solo para ventanas", (o) => (o.levels![0]!.openings.find((x) => x.type === "puerta")!.sill = 0.5)],
+    ["La terraza necesita una escalera", (o) => (o.levels![1]!.rooms = o.levels![1]!.rooms.filter((r) => r.type !== "escalera"))],
+  ] as Array<[string, (house: BuildingOption) => void]>)("rechaza: %s", (message, change) => {
+    const data = structuredClone(pilot);
+    change(data.buildingOptions[0]);
+    expect(() => parseProject(data)).toThrow(message);
   });
 
   it("rechaza geometría inválida y aristas inexistentes", () => {

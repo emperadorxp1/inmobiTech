@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Lote 3, Villa Jesús: 128 m² cerca de la UPT</title>
+<meta name="description" content="Terreno de 128 m² en Villa Jesús, Tacna, por US$ 56,000. Míralo vacío, con una casa o con un edificio de cuartos.">
+<meta name="theme-color" content="#dce5e6">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<a class="salto" href="#contenido">Ir al contenido</a>
+
+<header class="barra">
+  <a class="marca" href="#inicio">InmobiTech</a>
+  <a class="visor" href="http://localhost:3000/proyectos/villa-jesus-c-03/explorar">Explorar en 3D</a>
+  <div class="oferta">
+    <span class="oferta-precio">US$ 56,000</span>
+    <a class="boton" href="#comprar">Agendar una visita</a>
+  </div>
+</header>
+
+<main id="contenido">
+  <div class="recorrido">
+    <div class="escenario">
+      <div class="lamina" id="lamina">
+        <img data-imagen="lote" src="img/lote.webp" width="3000" height="1364" fetchpriority="high" alt="Terreno vacío de 8 por 16 metros, marcado con un contorno amarillo, entre los lotes vecinos">
+        <img data-imagen="vivienda" src="img/vivienda.webp" width="3000" height="1364" hidden alt="El mismo lote con una casa de dos pisos, cochera techada con vigas y patio al fondo">
+        <img data-imagen="vivienda-piso-1" src="img/vivienda-piso-1.webp" width="3000" height="1364" hidden alt="Casa cortada a la altura del primer piso: cochera, sala, comedor, cocina y patio con piscina">
+        <img data-imagen="vivienda-piso-2" src="img/vivienda-piso-2.webp" width="3000" height="1364" hidden alt="Casa cortada a la altura del segundo piso: tres dormitorios, estudio y baño">
+        <img data-imagen="alquiler" src="img/alquiler.webp" width="3000" height="1364" hidden alt="El mismo lote con un edificio de cuatro pisos de cuartos para estudiantes">
+        <img data-imagen="alquiler-piso-1" src="img/alquiler-piso-1.webp" width="3000" height="1364" hidden alt="Edificio cortado a la altura del primer piso: dos cuartos, cocina común, sala de estudio y patio">
+        <img data-imagen="alquiler-piso-2" src="img/alquiler-piso-2.webp" width="3000" height="1364" hidden alt="Edificio cortado a la altura del segundo piso: cuatro cuartos con baño y lavandería">
+        <div class="cotas" id="cotas" hidden></div>
+      </div>
+      <p class="leyenda" id="leyenda">Imagen conceptual, no es una foto</p>
+    </div>
+
+    <div class="capitulos">
+      <section class="capitulo portada" id="inicio" data-escena="lote">
+        <div class="texto">
+          <h1>128 m² a unos 3 minutos a pie de la UPT</h1>
+          <p class="precio">US$ 56,000</p>
+          <p>Lote 3 de la manzana C, urbanización Villa Jesús, Tacna. Baja para verlo con una casa y con un edificio de cuartos.</p>
+        </div>
+      </section>
+
+      <section class="capitulo" id="terreno" data-escena="lote" data-cotas>
+        <div class="texto">
+          <h2>8 metros de frente, 16 de fondo</h2>
+          <p>Es el lote del costado, no el de la esquina. Los lotes 4 y 5 quedan entre este terreno y la avenida.</p>
+          <p class="nota">Medidas según el plano del propietario. Que sea rectangular y plano es un supuesto por confirmar en la visita.</p>
+        </div>
+      </section>
+
+      <section class="capitulo" id="vivir" data-escena="vivienda">
+        <div class="texto">
+          <h2>Puede ser tu casa, con tres dormitorios y cochera</h2>
+          <p>Dos pisos y un patio con piscina al fondo. Mírala por dentro:</p>
+          <div class="pisos" role="group" aria-label="Partes de la casa">
+            <button type="button" data-ver="vivienda" aria-pressed="true">Exterior</button>
+            <button type="button" data-ver="vivienda-piso-1" aria-pressed="false">Piso 1</button>
+            <button type="button" data-ver="vivienda-piso-2" aria-pressed="false">Piso 2</button>
+          </div>
+          <p class="detalle" aria-live="polite">Fachada con vigas de madera sobre la cochera y 3 metros libres al frente.</p>
+          <p class="nota">Supone un retiro frontal de 3 metros. Falta confirmarlo con la municipalidad.</p>
+        </div>
+      </section>
+
+      <section class="capitulo" id="alquilar" data-escena="alquiler">
+        <div class="texto">
+          <h2>O catorce cuartos para estudiantes</h2>
+          <p>Cuatro pisos, y cada cuarto con su propio baño. Míralo por dentro:</p>
+          <div class="pisos" role="group" aria-label="Partes del edificio">
+            <button type="button" data-ver="alquiler" aria-pressed="true">Exterior</button>
+            <button type="button" data-ver="alquiler-piso-1" aria-pressed="false">Piso 1</button>
+            <button type="button" data-ver="alquiler-piso-2" aria-pressed="false">Pisos 2 a 4</button>
+          </div>
+          <p class="detalle" aria-live="polite">El edificio ocupa el frente completo y deja un patio al fondo.</p>
+          <p class="nota">Supone cuatro pisos, sin retiro frontal ni estacionamientos. Falta confirmarlo con la municipalidad.</p>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <section class="ingresos" id="ingresos" aria-labelledby="ingresos-titulo">
+    <div class="cuenta">
+      <h2 id="ingresos-titulo">Enciende los cuartos que alquilarías</h2>
+      <output class="resultado" for="cuartos renta" id="resultado"><span id="total">S/ 7,700</span> <span class="unidad">al mes, bruto estimado</span></output>
+      <p id="operacion">Ejemplo con 11 cuartos a S/ 700 cada uno. Con los 14 alquilados serían S/&nbsp;9,800.</p>
+
+      <div class="control">
+        <label for="cuartos">Cuartos alquilados</label>
+        <span class="valor" id="cuartos-valor">11 de 14</span>
+        <input type="range" id="cuartos" min="0" max="14" step="1" value="11">
+      </div>
+      <div class="control">
+        <label for="renta">Alquiler mensual por cuarto</label>
+        <span class="valor" id="renta-valor">S/ 700</span>
+        <input type="range" id="renta" min="400" max="1000" step="50" value="700">
+      </div>
+
+      <p class="aviso"><strong>Es un ingreso bruto estimado.</strong> No incluye el costo de construir, gastos, impuestos ni meses vacíos. Los S/ 700 son una referencia del propietario. El edificio es una idea conceptual y requiere aprobación municipal.</p>
+    </div>
+    <div class="edificio">
+      <svg id="edificio" role="img" aria-label="Los cuatro pisos del edificio, con los cuartos alquilados encendidos"></svg>
+      <p>Toca un cuarto para encenderlo o apagarlo.</p>
+    </div>
+  </section>
+
+  <section class="lugar" id="lugar" aria-labelledby="lugar-titulo">
+    <div class="texto">
+      <h2 id="lugar-titulo">La universidad está en la misma avenida</h2>
+      <p>Unos 240 metros a pie hasta la entrada de la UPT, sin cruzar la avenida.</p>
+      <ul class="claves">
+        <li><svg viewBox="0 0 48 8" aria-hidden="true"><path class="ruta-borde" d="M3 4H45"/><path class="ruta" d="M3 4H45"/></svg>Vereda registrada en el mapa</li>
+        <li><svg viewBox="0 0 48 8" aria-hidden="true"><path class="ruta-borde supuesta" d="M3 4H45"/><path class="ruta supuesta" d="M3 4H45"/></svg>Tramo supuesto, por confirmar caminándolo</li>
+      </ul>
+      <p class="nota">Según el propietario, al fondo del lote está la Compañía de Bomberos. El plano indica allí un Lote 8: está por aclarar.</p>
+      <p class="nota">Ubicación aproximada. Mapa: © colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>.</p>
+    </div>
+    <svg id="mapa" class="mapa" role="img" aria-label="Mapa con el lote, la avenida Jorge Basadre Grohmann y la ruta a pie hasta la entrada de la Universidad Privada de Tacna"></svg>
+  </section>
+
+  <section class="comprar" id="comprar" aria-labelledby="comprar-titulo">
+    <div>
+      <h2 id="comprar-titulo">Ven a verlo</h2>
+      <p class="precio">US$ 56,000</p>
+      <p>Lote 3, manzana C, urbanización Villa Jesús, Tacna. 128 m².</p>
+      <p class="telefono">000 000 000</p>
+      <button class="boton grande" type="button" disabled>Escribir por WhatsApp</button>
+      <p class="nota">Número de ejemplo. El botón se activará con el número real.</p>
+    </div>
+    <div class="papeles">
+      <h3>Lo que declara el propietario</h3>
+      <ul>
+        <li>Inscrito en SUNARP</li>
+        <li>Documentación en regla</li>
+        <li>Listo para transferir</li>
+      </ul>
+      <h3>Lo que conviene revisar antes de comprar</h3>
+      <ul>
+        <li>La partida registral actualizada</li>
+        <li>Los parámetros municipales: pisos, retiros y estacionamientos permitidos</li>
+        <li>Agua, desagüe y luz</li>
+        <li>Las medidas del terreno y con quién colinda al fondo</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer>Las imágenes de la casa y del edificio son conceptuales. No forman parte de la venta.</footer>
+
+<script src="datos.js"></script>
+<script src="propuesta.js"></script>
+</body>
+</html>

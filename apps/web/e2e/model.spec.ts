@@ -50,7 +50,9 @@ test("las medidas del GLB coinciden con project.json", ({}, info) => {
     expect(roof.min[0]).toBeCloseTo(fx0 - 0.075, 2);
     expect(roof.max[0]).toBeCloseTo(fx1 + 0.075, 2);
     expect(-roof.min[2]!).toBeCloseTo(fy1 + 0.075, 2);
-    expect(roof.max[1]).toBeCloseTo(option.floors * option.floorHeight + 0.45, 2);
+    // Con terraza, lo más alto es la cubierta de la escalera (2,4 m + 0,1 m).
+    const crown = option.terrace ? 2.5 : 0.45;
+    expect(roof.max[1]).toBeCloseTo(option.floors * option.floorHeight + crown, 2);
     expect(-nodes.get("site")!.min[2]!).toBeCloseTo(project.vertices[2][1], 2);
     expect(-nodes.get("level-0")!.max[2]!).toBeLessThanOrEqual(fy0);
     expect([...nodes.keys()].filter((n) => n.startsWith("level-"))).toHaveLength(option.floors);

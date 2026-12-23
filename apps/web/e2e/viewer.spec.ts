@@ -21,10 +21,12 @@ test("ficha con medidas, supuestos y contacto", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("link", { name: "Ver proyectos" }).click();
   await page.getByRole("link", { name: /Villa Jesús/ }).click();
-  await expect(page.getByText("128 m²")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("128 m² a unos 3 minutos a pie de la UPT");
+  await page.getByText("Todos los datos y su estado").click();
   await expect(page.getByText("48 m", { exact: true })).toBeVisible();
-  await expect(page.getByText("Supuesto").first()).toBeVisible();
-  await expect(page.getByRole("button", { name: "Contacto por configurar" })).toBeDisabled();
+  await expect(page.getByText("Supuesto", { exact: true }).first()).toBeVisible();
+  await expect(page.getByText("Declarado por el propietario").first()).toBeVisible();
+  await expect(page.getByRole("button", { name: "Escribir por WhatsApp" })).toBeDisabled();
   await noHorizontalScroll(page);
 });
 
@@ -32,7 +34,7 @@ test("visor 3D: cotas y cambio de escenario", async ({ page }, info) => {
   await page.goto("/proyectos/villa-jesus-c-03/explorar");
   await expect(page.locator("canvas")).toBeVisible();
   // La etiqueta puede quedar fuera del encuadre, pero debe tener su texto.
-  await expect(page.getByText("Pje. 02")).toBeAttached();
+  await expect(page.getByText("Pasaje 02")).toBeAttached();
   await expect(page.getByText("8 m", { exact: true })).toHaveCount(2);
   await expect(page.getByText("16 m", { exact: true })).toHaveCount(2);
   await page.screenshot({ path: info.outputPath("vacio.png"), animations: "disabled" });
@@ -60,7 +62,7 @@ test("alrededores con distancias y atribución", async ({ page }, info) => {
   await expect(page.getByRole("listitem").filter({ hasText: "Bomberos" })).toContainText("Colinda");
   await expect(page.getByRole("link", { name: /OpenStreetMap/ })).toBeVisible();
 
-  await expect(page.getByText(/A pie hasta la entrada de la UPT: ≈ 240 m, unos 3 min/)).toBeVisible();
+  await expect(page.getByText(/A pie hasta la entrada de la UPT: ≈ 240\sm, unos 3 min/)).toBeVisible();
   await expect(page.getByText(/El tramo punteado es supuesto/)).toBeVisible();
 
   await page.getByRole("button", { name: "Ver alrededores" }).click();

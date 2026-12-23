@@ -256,3 +256,54 @@ export function nearbyPlaces(
     .map(([name, value]) => ({ name, distance: value }))
     .sort((a, b) => a.distance - b.distance);
 }
+
+/** Cámara de las imágenes; ver `framing` en el esquema. */
+type Camera = {
+  target: readonly [number, number, number];
+  yaw: number;
+  pitch: number;
+  distance: number;
+  fov: number;
+  aspect: number;
+  shift: readonly [number, number];
+};
+
+const radians = (degrees: number) => (degrees * Math.PI) / 180;
+
+/** Posición de la cámara en metros del lote: [x, y, altura]. */
+export function cameraPosition({ target, yaw, pitch, distance }: Camera): [number, number, number] {
+  const flat = distance * Math.cos(radians(pitch));
+  return [
+    target[0] + flat * Math.cos(radians(yaw)),
+    target[1] + flat * Math.sin(radians(yaw)),
+    target[2] + distance * Math.sin(radians(pitch)),
+  ];
+}
+
+/** Dónde cae un punto del lote en la imagen, en % desde la esquina superior izquierda. */
+export function projectToImage(camera: Camera, [x, y]: Point, height = 0): Point {
+  const position = cameraPosition(camera);
+  const offset = [x - position[0], y - position[1], height - position[2]] as const;
+  const [yaw, pitch] = [radians(camera.yaw), radians(camera.pitch)];
+  // Ejes de la cámara, que mira hacia el objetivo.
+  const forward = [-Math.cos(yaw) * Math.cos(pitch), -Math.sin(yaw) * Math.cos(pitch), -Math.sin(pitch)] as const;
+  const right = [-Math.sin(yaw), Math.cos(yaw), 0] as const;
+  const up = [-Math.cos(yaw) * Math.sin(pitch), -Math.sin(yaw) * Math.sin(pitch), Math.cos(pitch)] as const;
+  const along = (axis: readonly [number, number, number]) =>
+    offset[0] * axis[0] + offset[1] * axis[1] + offset[2] * axis[2];
+  const scale = 1 / (2 * Math.tan(radians(camera.fov) / 2) * along(forward));
+  return [
+    (0.5 + along(right) * scale - camera.shift[0]) * 100,
+    (0.5 - (along(up) * scale - camera.shift[1]) * camera.aspect) * 100,
+  ];
+}
+
+/** Cuartos que se alquilan, de abajo hacia arriba. */
+export function rentableRooms<R extends { type: string }>(levels: ReadonlyArray<{ rooms: readonly R[] }> = []): R[] {
+  return levels.flatMap(({ rooms }) => rooms.filter(({ type }) => type === "cuarto"));
+}
+
+/** Ingreso bruto mensual: sin gastos, impuestos ni meses vacíos. */
+export function monthlyIncome(rooms: number, rent: number): number {
+  return rooms * rent;
+}

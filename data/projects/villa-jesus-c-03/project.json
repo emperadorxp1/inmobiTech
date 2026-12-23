@@ -3,7 +3,7 @@
   "name": "Villa Jesús · Mz. C, Lote 3",
   "location": "Pasaje 02, próximo a Av. Circunvalación Sur",
   "source": "Imagen del plano proporcionada por el propietario; no es un levantamiento verificado",
-  "version": 4,
+  "version": 6,
   "unit": "m",
   "vertices": [
     [
@@ -28,7 +28,77 @@
   "georeference": null,
   "crs": null,
   "north": null,
+  "sale": {
+    "amount": 56000,
+    "currency": "USD"
+  },
+  "framing": {
+    "target": [4, 8, 3.4],
+    "yaw": -128,
+    "pitch": 36,
+    "distance": 67,
+    "fov": 46.87,
+    "aspect": 2.2,
+    "shift": [-0.26, 0.0255]
+  },
+  "presentation": {
+    "address": "Lote 3 de la manzana C, urbanización Villa Jesús, Tacna",
+    "image": {
+      "src": "/renders/villa-jesus-c-03/lote.webp",
+      "alt": "Terreno vacío marcado con un contorno amarillo, entre los lotes vecinos"
+    },
+    "terrain": "Es el lote del costado, no el de la esquina. Los lotes 4 y 5 quedan entre este terreno y la avenida.",
+    "terrainNote": "Medidas según el plano del propietario. Que sea rectangular y plano es un supuesto por confirmar en la visita.",
+    "place": {
+      "headline": "La universidad está en la misma avenida",
+      "text": "Sin cruzar la avenida.",
+      "note": "Según el propietario, al fondo del lote está la Compañía de Bomberos. El plano indica allí un Lote 8: está por aclarar.",
+      "labels": [
+        {
+          "text": "Universidad\nPrivada de Tacna",
+          "at": [3, 77]
+        },
+        {
+          "text": "Bomberos (por aclarar)",
+          "at": [31, 20],
+          "minor": true
+        },
+        {
+          "text": "Av. Jorge Basadre Grohmann",
+          "at": [-31, 88],
+          "angle": -83,
+          "minor": true
+        }
+      ]
+    },
+    "checklist": [
+      "La partida registral actualizada",
+      "Los parámetros municipales: pisos, retiros y estacionamientos permitidos",
+      "Agua, desagüe y luz",
+      "Las medidas del terreno y con quién colinda al fondo"
+    ]
+  },
   "facts": [
+    {
+      "label": "Registro",
+      "value": "Inscrito en SUNARP",
+      "status": "declarado"
+    },
+    {
+      "label": "Documentación",
+      "value": "Documentación en regla",
+      "status": "declarado"
+    },
+    {
+      "label": "Transferencia",
+      "value": "Listo para transferir",
+      "status": "declarado"
+    },
+    {
+      "label": "Agua, desagüe y luz",
+      "value": "Por confirmar",
+      "status": "pendiente"
+    },
     {
       "label": "Frente y fondo",
       "value": "8 m y 16 m",
@@ -60,11 +130,6 @@
       "status": "supuesto"
     },
     {
-      "label": "Precio",
-      "value": "Por confirmar",
-      "status": "pendiente"
-    },
-    {
       "label": "Parámetros municipales",
       "value": "Por revisar",
       "status": "pendiente"
@@ -72,6 +137,11 @@
     {
       "label": "Retiros y pisos permitidos",
       "value": "La vivienda asume 3 m de retiro frontal; los cuartos, ninguno, y 4 pisos",
+      "status": "supuesto"
+    },
+    {
+      "label": "Balcón de la vivienda",
+      "value": "Vuela 1 m sobre el retiro frontal; falta confirmar si se permite",
       "status": "supuesto"
     },
     {
@@ -153,6 +223,7 @@
       },
       {
         "label": "Bomberos",
+        "uncertain": true,
         "vertices": [
           [
             27.3,
@@ -242,10 +313,10 @@
         {"width": 6, "points": [[-138.1, 275.2], [-200.5, 277.7]]}
       ],
       "routes": [
-        {"name": "A pie hasta la entrada de la UPT", "destination": "Entrada UPT", "segments": [{"status": "supuesto", "points": [[4, 0], [4, -1], [-16.6, -1], [-16.2, 16], [-13.6, 31], [-12.5, 36], [-7.2, 82], [-5.9, 86.1]]}, {"status": "mapa", "points": [[-5.9, 86.1], [1.0, 143.7], [7.6, 198.7], [9.3, 210.9], [10.7, 211.0]]}]}
+        {"name": "A pie hasta la entrada de la UPT", "destination": "Entrada UPT", "place": "la UPT", "segments": [{"status": "supuesto", "points": [[4, 0], [4, -1], [-16.6, -1], [-16.2, 16], [-13.6, 31], [-12.5, 36], [-7.2, 82], [-5.9, 86.1]]}, {"status": "mapa", "points": [[-5.9, 86.1], [1.0, 143.7], [7.6, 198.7], [9.3, 210.9], [10.7, 211.0]]}]}
       ],
       "buildings": [
-        {"name": "Compañía de Bomberos N.º 99", "points": [[27.3, 16], [27.5, 28.1], [-12.9, 30.7], [-14.5, 16]]},
+        {"name": "Compañía de Bomberos N.º 99", "uncertain": true, "points": [[27.3, 16], [27.5, 28.1], [-12.9, 30.7], [-14.5, 16]]},
         {"points": [[128.5, 46.9], [136.7, 46.9], [136.3, -2.1], [128.1, -2.0]]},
         {"points": [[30.7, 58.9], [31.5, 67.5], [136.9, 57.8], [136.1, 49.3]]},
         {"points": [[54.5, 46.1], [55.2, 54.9], [63.6, 54.3], [62.8, 45.5]]},
@@ -351,7 +422,34 @@
     {
       "id": "vivienda",
       "name": "Vivienda familiar",
-      "description": "Dos pisos, tres dormitorios, cochera y piscina.",
+      "description": "Dos pisos, tres dormitorios, cochera, piscina y terraza en el techo.",
+      "presentation": {
+        "headline": "Puede ser tu casa, con tres dormitorios y cochera",
+        "text": "Dos pisos, un patio con piscina y una terraza en el techo. Mírala por dentro:",
+        "note": "Supone un retiro frontal de 3 metros, un balcón que vuela 1 metro sobre él y el uso del techo. Falta confirmarlo con la municipalidad.",
+        "views": [
+          {
+            "label": "Exterior",
+            "src": "/renders/villa-jesus-c-03/vivienda.webp",
+            "alt": "El mismo lote con una casa de dos pisos: madera en la fachada, balcón, cochera con pérgola, jardín y terraza en el techo",
+            "detail": "Madera y balcón en la fachada, jardín al frente y una terraza con pérgola en el techo."
+          },
+          {
+            "label": "Piso 1",
+            "level": 0,
+            "src": "/renders/villa-jesus-c-03/vivienda-piso-1.webp",
+            "alt": "Casa cortada a la altura del primer piso: cochera, sala, comedor, cocina y patio con piscina",
+            "detail": "Cochera, sala, comedor, cocina y baño de visitas. Al fondo, el patio con piscina."
+          },
+          {
+            "label": "Piso 2",
+            "level": 1,
+            "src": "/renders/villa-jesus-c-03/vivienda-piso-2.webp",
+            "alt": "Casa cortada a la altura del segundo piso: tres dormitorios, estudio y baño",
+            "detail": "Tres dormitorios, un estudio y un baño. El principal da al balcón."
+          }
+        ]
+      },
       "floors": 2,
       "floorHeight": 2.8,
       "footprint": [
@@ -573,13 +671,15 @@
             {
               "type": "ventana",
               "from": [
-                4.8,
+                4.5,
                 3
               ],
               "to": [
-                7.6,
+                7.7,
                 3
-              ]
+              ],
+              "sill": 0.05,
+              "height": 2.35
             },
             {
               "type": "puerta",
@@ -680,7 +780,9 @@
               "to": [
                 6,
                 12
-              ]
+              ],
+              "sill": 0.05,
+              "height": 2.05
             },
             {
               "type": "puerta",
@@ -883,13 +985,15 @@
             {
               "type": "ventana",
               "from": [
-                4.2,
+                3.6,
                 3
               ],
               "to": [
-                6.8,
+                7.4,
                 3
-              ]
+              ],
+              "sill": 0.05,
+              "height": 2.35
             },
             {
               "type": "puerta",
@@ -984,7 +1088,8 @@
                 12
               ]
             }
-          ]
+          ],
+          "balconies": [[[3, 2], [8, 2], [8, 3], [3, 3]]]
         }
       ],
       "pool": {
@@ -1008,12 +1113,46 @@
         ],
         "depth": 1.2
       },
+      "terrace": true,
       "model": "/models/villa-jesus-c-03-vivienda.glb"
     },
     {
       "id": "alquiler",
       "name": "Cuartos para estudiantes",
       "description": "Catorce cuartos con baño propio, cocina común y sala de estudio con salida al patio, en cuatro pisos.",
+      "rental": {
+        "amount": 700,
+        "currency": "PEN",
+        "range": [400, 1000],
+        "source": "una referencia del propietario"
+      },
+      "presentation": {
+        "headline": "O catorce cuartos para estudiantes",
+        "text": "Cuatro pisos, y cada cuarto con su propio baño. Míralo por dentro:",
+        "note": "Supone cuatro pisos, sin retiro frontal ni estacionamientos. Falta confirmarlo con la municipalidad.",
+        "views": [
+          {
+            "label": "Exterior",
+            "src": "/renders/villa-jesus-c-03/alquiler.webp",
+            "alt": "El mismo lote con un edificio de cuatro pisos de cuartos para estudiantes",
+            "detail": "El edificio ocupa el frente completo y deja un patio al fondo."
+          },
+          {
+            "label": "Piso 1",
+            "level": 0,
+            "src": "/renders/villa-jesus-c-03/alquiler-piso-1.webp",
+            "alt": "Edificio cortado a la altura del primer piso: dos cuartos, cocina común, sala de estudio y patio",
+            "detail": "Dos cuartos, cocina común y sala de estudio con salida al patio."
+          },
+          {
+            "label": "Pisos 2 a 4",
+            "level": 1,
+            "src": "/renders/villa-jesus-c-03/alquiler-piso-2.webp",
+            "alt": "Edificio cortado a la altura del segundo piso: cuatro cuartos con baño y lavandería",
+            "detail": "Cuatro cuartos y una lavandería en cada piso."
+          }
+        ]
+      },
       "floors": 4,
       "floorHeight": 2.8,
       "footprint": [

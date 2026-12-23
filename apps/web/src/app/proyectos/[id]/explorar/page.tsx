@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Offer } from "@/components/offer";
+import { SiteHeader } from "@/components/site-header";
 import { getProject, getProjects } from "@/lib/projects";
 import { Viewer } from "@/viewer/viewer";
 
@@ -22,13 +24,14 @@ export default async function ExplorePage({ params }: PageProps<"/proyectos/[id]
 
   return (
     <>
-      <div className="flex items-center justify-between gap-3 px-4 py-2 sm:px-8">
-        <h1 className="font-semibold">{project.name}</h1>
-        <Link href={`/proyectos/${project.id}`} className="shrink-0 text-sm underline underline-offset-4">
-          Ver ficha
-        </Link>
-      </div>
-      <Viewer key={project.id} project={project} />
+      <SiteHeader>
+        <Link href={`/proyectos/${project.id}`} className="py-2 underline underline-offset-4">Ver ficha</Link>
+        <Offer sale={project.sale} href={`/proyectos/${project.id}#visita`} />
+      </SiteHeader>
+      <main id="contenido" className="con-oferta flex flex-1 flex-col">
+        <h1 className="display px-[clamp(1.25rem,5vw,5rem)] pb-3 text-xl">{project.name}</h1>
+        <Viewer key={project.id} project={project} />
+      </main>
     </>
   );
 }

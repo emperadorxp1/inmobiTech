@@ -8,7 +8,7 @@ import {
   type Project,
   type Room,
 } from "@proptech/geometry-engine";
-import { squareMeters } from "@/lib/format";
+import { squareMeters, streetName } from "@/lib/format";
 
 /** En SVG el eje y crece hacia abajo. */
 const points = (polygon: readonly Point[]) => polygon.map(([x, y]) => `${x},${-y}`).join(" ");
@@ -44,10 +44,13 @@ export function FloorPlan({ project, building, level }: {
       className="h-full w-full"
       viewBox={`${box.minX - 0.4} ${-box.maxY - 0.4} ${box.maxX - box.minX + 0.8} ${box.maxY - box.minY + 1.3}`}
     >
-      <polygon points={points(project.vertices)} fill="#f3efe4" stroke="#426b5d" strokeWidth={0.06} />
+      <polygon points={points(project.vertices)} fill="#f3efe4" stroke="#f2b705" strokeWidth={0.06} />
       {level === 0 && building.pool && (
         <polygon points={points(building.pool.polygon)} fill="#7cc4e0" />
       )}
+      {floor.balconies?.map((balcony, i) => (
+        <polygon key={i} points={points(balcony)} fill="#ffffff" stroke="#46535a" strokeWidth={0.06} />
+      ))}
       {floor.rooms.map((room) => (
         <polygon
           key={room.id}
@@ -68,17 +71,21 @@ export function FloorPlan({ project, building, level }: {
           )}
         </g>
       ))}
-      {floor.rooms.map((room) => {
+      {floor.rooms.map((room, i) => {
         const [x, y] = labelPoint(room.polygon);
         return (
-          <text key={room.id} x={x} y={-y - 0.08} fontSize={0.23} textAnchor="middle" fill="#151d22">
-            {room.name}
-            <tspan x={x} dy={0.28} fontSize={0.2}>{squareMeters(area(room.polygon))}</tspan>
-          </text>
+          <g key={room.id} textAnchor="middle" fill="#151d22">
+            <text x={x} y={-y - 0.08} fontSize={0.23} className="hidden sm:block">
+              {room.name}
+              <tspan x={x} dy={0.28} fontSize={0.2}>{squareMeters(area(room.polygon))}</tspan>
+            </text>
+            {/* En el celular el nombre no se leería: va el número de la lista. */}
+            <text x={x} y={-y + 0.15} fontSize={0.42} fontWeight={600} className="sm:hidden">{i + 1}</text>
+          </g>
         );
       })}
       <text x={(box.minX + box.maxX) / 2} y={-box.minY + 0.6} fontSize={0.32} textAnchor="middle">
-        {project.environment.street.name} (calle)
+        {streetName(project.environment.street.name)} (calle)
       </text>
     </svg>
   );

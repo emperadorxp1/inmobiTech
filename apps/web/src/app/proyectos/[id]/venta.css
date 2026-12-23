@@ -1,0 +1,150 @@
+/* Página de venta. Clases propias porque el escenario fijo y el plano SVG no caben bien en utilidades. */
+:root { --barra: 4rem; --margen: clamp(1.25rem, 5vw, 5rem); --radio: 2px; }
+
+.venta { font-size: 1.125rem; line-height: 1.55; }
+.venta a { text-decoration: underline; text-underline-offset: .2em; }
+.venta .comprar a[class] { text-decoration: none; }
+.venta h1, .venta h2, .venta .precio, .venta .resultado, .venta .telefono { font-family: var(--font-archivo); font-stretch: 118%; font-weight: 640; font-variant-numeric: tabular-nums; }
+.venta h1 { font-size: clamp(2.35rem, 1.3rem + 3.6vw, 4.5rem); line-height: 1; letter-spacing: -.03em; text-wrap: balance; }
+.venta h2 { font-size: clamp(1.9rem, 1.2rem + 2.2vw, 3.25rem); line-height: 1.05; letter-spacing: -.025em; text-wrap: balance; }
+.venta h3 { font-size: 1.125rem; font-weight: 600; }
+.venta .precio { font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.4rem); line-height: 1.1; letter-spacing: -.02em; }
+.nota { font-size: .9375rem; line-height: 1.5; color: var(--color-gris); }
+
+/* Lote sin imágenes */
+.sin-imagenes { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 3rem; align-items: center; padding: calc(var(--barra) + 3rem) var(--margen) 3rem; background: var(--color-cielo); }
+.sin-imagenes > div:first-child { display: flex; flex-direction: column; align-items: flex-start; gap: 1.25rem; }
+.sin-imagenes .plano { height: min(38rem, 70svh); }
+
+/* Escenario: todas las imágenes comparten cámara. 73.8% es el centro del lote en la lámina. */
+.recorrido { position: relative; background: var(--color-cielo); }
+.escenario { --alto: 100svh; position: sticky; top: 0; height: var(--alto); overflow: hidden; }
+.lamina { --ancho: max(100vw, var(--alto) * 2.2); position: absolute; top: 50%; right: 0; width: var(--ancho); aspect-ratio: 2.2; transform: translateY(-50%); }
+.lamina img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.modelo { position: absolute; inset: 0; z-index: 2; opacity: 0; transition: opacity .3s; cursor: grab; }
+.modelo[data-listo="true"] { opacity: 1; }
+.modelo:active { cursor: grabbing; }
+.pie { position: absolute; z-index: 3; right: var(--margen); bottom: 1.25rem; display: flex; align-items: center; gap: 1.25rem; font-size: .9375rem; color: var(--color-gris); }
+
+.cotas { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.cotas > span { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; font-size: .9375rem; color: var(--color-gris); }
+.cotas > .cota { padding: .1rem .5rem; border-radius: var(--radio); background: var(--color-carbon); color: var(--color-cal); font: 640 1.25rem/1.4 var(--font-archivo); font-stretch: 118%; }
+
+.capitulos { position: relative; margin-top: -100svh; pointer-events: none; }
+.capitulo { min-height: 125svh; padding: var(--barra) var(--margen) 0; }
+.capitulo .texto { position: sticky; top: var(--barra); width: min(33rem, 40vw); min-height: calc(100svh - var(--barra)); display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 1.25rem; pointer-events: auto; }
+.portada .texto { width: min(38rem, 44vw); }
+
+.pisos { display: flex; flex-wrap: wrap; border: 1.5px solid var(--color-carbon); border-radius: var(--radio); background: var(--color-cal); }
+.pisos button { min-height: 2.75rem; padding: 0 1.1rem; border: 0; background: none; color: var(--color-carbon); font: 500 1rem/1 var(--font-sans); cursor: pointer; }
+.pisos button:hover { background: var(--color-cielo); }
+.pisos button[aria-pressed="true"] { background: var(--color-carbon); color: var(--color-cal); }
+.detalle { min-height: 3.1em; }
+
+/* Ingresos */
+.ingresos { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(2rem, 5vw, 5rem); align-items: center; padding: clamp(3.5rem, 5vw, 5rem) var(--margen); background: var(--color-carbon); color: var(--color-cal); scroll-margin-top: var(--barra); }
+.ingresos :focus-visible { outline-color: var(--color-amarillo); }
+.venta .resultado { display: block; margin: 1.75rem 0 .5rem; font-size: clamp(3rem, 1.6rem + 4.6vw, 5.5rem); line-height: 1; letter-spacing: -.035em; color: var(--color-amarillo); }
+.total { white-space: nowrap; }
+.unidad { display: block; margin-top: .5rem; font: 400 1.25rem/1 var(--font-sans); letter-spacing: 0; color: var(--color-cal); }
+.control { display: grid; grid-template-columns: 1fr auto; margin-top: 1.75rem; }
+.control .valor { font-weight: 600; font-variant-numeric: tabular-nums; }
+.control input { grid-column: 1 / -1; width: 100%; height: 2.75rem; margin: 0; accent-color: var(--color-amarillo); cursor: pointer; touch-action: pan-y; }
+.operacion { margin-top: .75rem; }
+.aviso { margin-top: 1.75rem; font-size: 1rem; line-height: 1.5; color: #cfd8d9; }
+.aviso strong { color: var(--color-cal); font-weight: 600; }
+.edificio { text-align: center; }
+.edificio svg { display: block; width: 100%; height: auto; max-height: calc(100svh - 14rem); }
+.edificio p { margin-top: 1rem; font-size: 1rem; color: #cfd8d9; }
+.ambiente.cuarto:focus-visible { outline: none; stroke: #fff; stroke-width: .3; }
+.losa { fill: #0c1215; }
+.ambiente { fill: #27333a; stroke: #55646b; stroke-width: .06; stroke-linejoin: round; transition: fill .25s; }
+.cuarto { cursor: pointer; }
+.ambiente.cuarto { fill: #35444c; }
+.ambiente.cuarto:hover { fill: #4a5c65; }
+.ambiente.cuarto.encendido { fill: var(--color-amarillo); stroke: #a87e00; }
+.ambiente.cuarto.encendido:hover { fill: #ffc91f; }
+.numero { font: 640 .82px var(--font-archivo); fill: #e6ecec; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.numero.encendido { fill: var(--color-carbon); }
+.muro { fill: #5d6f78; fill-opacity: .5; stroke: #8b9ca4; stroke-width: .05; stroke-linejoin: round; pointer-events: none; transition: fill .25s; }
+.muro.encendido { fill: #ffdc73; fill-opacity: .55; stroke: #ffe9a8; }
+.piso-nombre { font: 500 .85px var(--font-sans); fill: #cfd8d9; }
+
+/* Lugar */
+.lugar { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: stretch; background: var(--color-cal); scroll-margin-top: var(--barra); }
+.lugar .texto { display: flex; flex-direction: column; justify-content: center; gap: 1.25rem; padding: 4rem clamp(2rem, 4vw, 4rem) 4rem var(--margen); }
+.claves li { display: flex; align-items: center; gap: .75rem; font-size: 1rem; }
+.claves li + li { margin-top: .5rem; }
+.claves svg { width: 3rem; height: .5rem; flex: none; }
+.mapa { display: block; width: 100%; height: min(46rem, 100svh); background: var(--color-cielo); }
+.mapa .via { fill: none; stroke: #fff; stroke-linecap: round; stroke-linejoin: round; }
+.mapa .construccion { fill: #c2cdce; }
+.mapa .area { fill: #cbd6d5; }
+.mapa .universidad { fill: #b5c9bf; }
+.mapa .construccion.nombre { fill: var(--color-verde); }
+.mapa .lote { fill: var(--color-amarillo); stroke: var(--color-carbon); stroke-width: 1.6; }
+.mapa text { font: 600 9px var(--font-sans); fill: var(--color-carbon); paint-order: stroke; stroke: var(--color-cielo); stroke-width: 3; stroke-linejoin: round; }
+.mapa .menor { font-size: 7.5px; font-weight: 500; fill: var(--color-gris); }
+.mapa circle { fill: var(--color-amarillo); stroke: var(--color-carbon); stroke-width: 1.6; }
+.ruta, .ruta-borde { fill: none; stroke-linejoin: round; stroke-linecap: butt; }
+.ruta { stroke: var(--color-amarillo); stroke-width: 3.4; }
+.ruta-borde { stroke: var(--color-carbon); stroke-width: 6; }
+.supuesta { stroke-dasharray: 7 4; }
+
+/* Comprar */
+.comprar { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(2.5rem, 5vw, 5rem); padding: clamp(4rem, 9vw, 7rem) var(--margen); background: var(--color-cielo); scroll-margin-top: var(--barra); }
+.comprar > div:first-child { display: flex; flex-direction: column; align-items: flex-start; gap: 1rem; }
+.venta .comprar .precio { font-size: clamp(2.6rem, 1.8rem + 2.4vw, 4.25rem); white-space: nowrap; }
+.venta .telefono { font-size: 1.5rem; }
+.papeles { padding-top: .5rem; }
+.papeles ul { margin: .75rem 0 2.25rem; }
+.papeles li { padding: .7rem 0; border-top: 1px solid #aebcbd; }
+.papeles summary { padding: .7rem 0; font-weight: 600; cursor: pointer; }
+.datos > div { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) minmax(0, 2fr); gap: .25rem 1rem; padding: .7rem 0; border-top: 1px solid var(--color-linea); font-size: 1rem; }
+.datos dt, .datos .estado { color: var(--color-gris); }
+.papeles .nota { margin-top: 1rem; }
+.pie-pagina { padding: 1.5rem var(--margen); background: var(--color-cielo); font-size: .9375rem; color: var(--color-gris); }
+
+@media (max-width: 899px), (max-width: 1199px) and (orientation: portrait) {
+  .recorrido { background: var(--color-cal); }
+  .escenario { --alto: 42svh; top: var(--barra); z-index: 2; background: var(--color-cielo); }
+  .lamina { right: auto; left: max(100vw - var(--ancho), 50vw - var(--ancho) * .738); }
+  .pie { right: var(--margen); left: var(--margen); top: .6rem; bottom: auto; justify-content: space-between; gap: .75rem; font-size: .875rem; line-height: 1.3; }
+  .pie { flex-wrap: wrap; }
+  .pie p:has(+ span) { flex-basis: 100%; }
+  .pie p { padding: .15rem .4rem; background: rgb(220 229 230 / .9); }
+  .capitulos { margin-top: 0; padding-top: var(--barra); }
+  .capitulo { min-height: 52svh; padding: 1.75rem var(--margen) 3.5rem; scroll-margin-top: calc(42svh + var(--barra)); }
+  .capitulo .texto, .portada .texto { position: static; width: auto; max-width: 36rem; min-height: 0; gap: 1rem; }
+  .capitulos .capitulo:first-child { padding-top: 1.75rem; }
+  .pisos button { scroll-margin: calc(42svh + var(--barra) + 1rem) 0 6rem; }
+  .cotas > .cota { font-size: 1rem; }
+  .cotas > .calle { transform: translate(-85%, -50%); }
+  .cotas > .vecino { font-size: .8125rem; }
+  .ingresos, .lugar, .comprar, .sin-imagenes { grid-template-columns: minmax(0, 1fr); }
+  .ingresos { gap: 0; }
+  .cuenta { display: contents; }
+  .cuenta > * { order: 2; }
+  .cuenta > h2, .cuenta > .resultado, .cuenta > .operacion { order: 0; }
+  /* El total queda a la vista mientras se tocan los cuartos o los controles. */
+  .venta .cuenta > .resultado { position: sticky; z-index: 1; top: var(--barra); margin: 1rem 0 0; padding: .75rem 0; background: var(--color-carbon); }
+  .edificio { order: 1; width: 100%; max-width: 32rem; margin: 1.5rem auto 0; }
+  .lugar .texto { padding: 4rem var(--margen) 2rem; }
+  .mapa { height: 30rem; }
+  .pie-pagina { padding-bottom: 6.5rem; }
+}
+
+@media (min-width: 900px) and (max-width: 1199px) and (orientation: landscape) {
+  /* La lámina se corre a la derecha para que el lote no quede bajo el texto. */
+  .lamina { right: calc(var(--ancho) * -.065); }
+  .venta h1 { font-size: 2.9rem; }
+  .venta h2 { font-size: 2.2rem; }
+}
+
+@media (max-width: 599px) {
+  .datos > div { grid-template-columns: minmax(0, 1fr) auto; }
+  .datos .estado { grid-column: 1 / -1; font-size: .9375rem; }
+  .numero, .piso-nombre { font-size: 1.2px; }
+  .unidad { font-size: 1rem; }
+  .venta .cuenta > .resultado { font-size: 2.75rem; }
+}

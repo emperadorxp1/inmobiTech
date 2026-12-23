@@ -42,6 +42,10 @@ describe("las reglas detectan errores", () => {
     ).toContain("Ventana en muro medianero");
   });
 
+  it("ventanal alto sin balcón", () => {
+    expect(messages((o) => delete o.levels![1]!.balconies)).toContain("Ventana baja sin balcón");
+  });
+
   it("dormitorio sin ventana", () => {
     expect(
       messages((o) => {

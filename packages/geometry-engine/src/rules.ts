@@ -100,6 +100,12 @@ export function checkDesign(lot: ReadonlyArray<Point>, option: BuildingOption): 
       if (opening.type === "ventana" && partyWalls.some(([a, b]) => onBoundary([a, b], opening.from, opening.to))) {
         add(index, opening.type, "Ventana en muro medianero");
       }
+      // Un ventanal en un piso alto necesita una baranda delante.
+      if (index > 0 && opening.type === "ventana" &&
+          !atLeast(opening.sill ?? RULES.windowSill.value, RULES.windowSill.value) &&
+          !level.balconies?.some((balcony) => onBoundary(balcony, opening.from, opening.to))) {
+        add(index, opening.type, "Ventana baja sin balcón");
+      }
       if (opening.type === "puerta") {
         const min = {
           principal: RULES.mainDoor, comun: RULES.commonDoor,
@@ -121,7 +127,7 @@ export function checkDesign(lot: ReadonlyArray<Point>, option: BuildingOption): 
       if (NEEDS_WINDOW.has(room.type)) {
         const glass = level.openings
           .filter((o) => o.type === "ventana" && onRoom(room, o))
-          .reduce((sum, o) => sum + distance(o.from, o.to) * RULES.windowHeight.value, 0);
+          .reduce((sum, o) => sum + distance(o.from, o.to) * (o.height ?? RULES.windowHeight.value), 0);
         if (!atLeast(glass, size * RULES.windowRatio.value)) add(index, room.id, "Ventana insuficiente");
       }
       if ((room.type === "dormitorio" || room.type === "cuarto") &&
