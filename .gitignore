@@ -7,5 +7,6 @@ next-env.d.ts
 test-results/
 playwright-report/
 .DS_Store
+__pycache__/
 # Documentos fuente privados
 plan_prpyecto/

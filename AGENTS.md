@@ -41,6 +41,47 @@ Por qué: la geometría se prueba sin navegador, Three.js se descarga solo al ab
 - No inventar georreferencia, norte ni medidas. Lo no verificado se marca como supuesto o pendiente.
 - Los volúmenes son conceptuales y la interfaz debe decirlo.
 
+## Diseño y skills
+
+InmobiTech presenta propiedades reales para venderlas. El estándar es el de un estudio de diseño y visualización arquitectónica, no el de una plantilla.
+
+Las skills viven en `.agents/skills` (Codex y OpenCode) y se enlazan en `.claude/skills`. Impeccable tiene además copia propia para Claude Code y OpenCode. No se editan a mano.
+
+### Orden de uso
+
+| Paso | Skill | Responsabilidad | No hace |
+|---|---|---|---|
+| 1 | `ui-ux-pro-max` | Público, estructura de navegación y sistema de diseño | Decidir la dirección artística |
+| 2 | `frontend-design` | Dirección artística e implementación de la interfaz | Escena 3D |
+| 3 | `threejs-react-three-fiber` | Escena e interacción 3D, solo en `apps/web/src/viewer` | UI fuera del visor |
+| 4 | `impeccable` | Crítica, composición, animación y acabado de lo ya construido | Empezar un diseño nuevo (`shape`, `new-work`) salvo que se pida |
+| 5 | `web-design-guidelines` | Auditoría final de accesibilidad, usabilidad y responsive | Rediseñar |
+
+Usa solo los pasos que la tarea necesite; un arreglo puntual no pasa por los cinco. Si la auditoría obliga a cambiar algo, se corrige y se repite el paso 5.
+
+### Si se contradicen
+
+1. Manda lo que pida el usuario; después este archivo, luego `DESIGN.md` y por último las skills, cada una en su responsabilidad.
+2. Accesibilidad, rendimiento y veracidad de los datos pesan más que la estética.
+3. El sistema de diseño tiene una sola fuente: `PRODUCT.md` y `DESIGN.md` en la raíz, cuando se creen. No generes `design-system/` con `--persist`.
+4. Las paletas, estilos y fuentes que devuelve `ui-ux-pro-max` son sugerencias. Para inmobiliaria propone vidrio esmerilado, azul y dorado: contrástalo con los principios de abajo.
+5. Que una skill sugiera GSAP u otra librería no autoriza a instalarla.
+6. En el visor se mantienen `useGLTF` sin Draco y `frameloop="demand"`. No uses recursos de CDN, como `<Environment preset>`.
+7. Impeccable se instaló sin hooks; no los actives sin preguntar. Al reinstalarlo usa `CI=1 npx impeccable install --no-hooks`: sin `CI=1` registra un acceso a los navegadores del equipo.
+
+### Principios visuales
+
+- Arquitectura contemporánea: espacio, proporción, luz y materiales reales.
+- El modelo 3D es el protagonista; la interfaz lo acompaña.
+- La propiedad se descubre por etapas: lugar, terreno, posibilidades, interior, contacto.
+- El movimiento explica o guía, es fluido y respeta `prefers-reduced-motion`.
+- Jerarquía tipográfica clara, y fotografías y renders de calidad. No presentes un render como foto.
+- Igual de usable en móvil que en computadora, con alternativa 2D. Referencia inicial: 30 FPS en móvil y 10 MB de escena.
+- Información verificable: los supuestos se ven como supuestos, y nada de cifras, testimonios o urgencia inventados.
+- Cada pantalla lleva a un siguiente paso claro: explorar, consultar o visitar.
+
+Evita degradados genéricos, tarjetas muy redondeadas, animaciones sin función, saturación visual y cualquier recurso que delate una plantilla.
+
 ## Antes de dar por terminado
 
 `pnpm lint`, `pnpm typecheck` y `pnpm test`; si cambiaste `apps/web`, también `pnpm build` y `pnpm e2e`.
